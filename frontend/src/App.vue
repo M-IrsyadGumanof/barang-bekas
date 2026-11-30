@@ -1,12 +1,15 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-emerald-50/40 via-slate-50 to-teal-50/30 text-slate-800 flex flex-col font-sans antialiased">
+  <div 
+    class="bg-gradient-to-br from-emerald-50/40 via-slate-50 to-teal-50/30 text-slate-800 flex flex-col font-sans antialiased"
+    :class="showLayout ? 'h-screen overflow-hidden' : 'min-h-screen'"
+  >
     <!-- Navbar untuk halaman terautentikasi -->
     <Navbar 
       v-if="showLayout" 
       @toggle-sidebar="sidebarOpen = !sidebarOpen" 
     />
 
-    <div class="flex-1 flex relative">
+    <div class="flex-1 flex relative" :class="showLayout ? 'min-h-0 overflow-hidden' : ''">
       <!-- Backdrop mobile untuk sidebar -->
       <transition
         enter-active-class="transition-opacity duration-200"

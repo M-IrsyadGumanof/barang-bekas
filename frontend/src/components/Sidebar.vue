@@ -1,6 +1,6 @@
 <template>
   <aside 
-    class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-emerald-100/90 text-slate-600 transform transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static flex flex-col justify-between shadow-sm"
+    class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-emerald-100/90 text-slate-600 transform transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:h-full shrink-0 flex flex-col justify-between shadow-sm"
     :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
   >
     <div class="overflow-y-auto flex-1">
