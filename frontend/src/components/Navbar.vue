@@ -45,32 +45,62 @@
         </div>
 
         <button 
-          @click="handleLogout" 
-          title="Keluar dari akun"
+          @click="showLogoutModal = true" 
+          title="Keluar dari akun (FR-04)"
           class="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
         >
           <LogOut class="w-4 h-4" />
         </button>
       </div>
     </div>
+
+    <!-- Modal Konfirmasi Logout Sesuai Wireframe FR-04 -->
+    <Modal 
+      :is-open="showLogoutModal" 
+      title="Konfirmasi Logout (FR-04)" 
+      size="sm"
+      @close="showLogoutModal = false"
+    >
+      <div class="py-2 text-center sm:text-left space-y-3">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Apakah Anda yakin ingin keluar dari sesi sistem saat ini?
+        </p>
+      </div>
+      <template #footer>
+        <button 
+          @click="showLogoutModal = false" 
+          class="px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition"
+        >
+          Batal
+        </button>
+        <button 
+          @click="confirmLogout" 
+          class="px-4 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-lg transition shadow-sm"
+        >
+          Ya, Logout
+        </button>
+      </template>
+    </Modal>
   </header>
 </template>
 
 <script setup>
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
+import Modal from './Modal.vue';
 import { Menu, Globe, LogOut } from 'lucide-vue-next';
 
 defineEmits(['toggle-sidebar']);
 
 const router = useRouter();
 const authStore = useAuthStore();
+const showLogoutModal = ref(false);
 
-const handleLogout = () => {
-  if (confirm('Apakah Anda yakin ingin keluar dari sistem?')) {
-    authStore.logout();
-    router.push('/login');
-  }
+const confirmLogout = () => {
+  showLogoutModal.value = false;
+  authStore.logout();
+  router.push('/login');
 };
 </script>
 
