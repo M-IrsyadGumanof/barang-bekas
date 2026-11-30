@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS barang (
   nama_barang VARCHAR(100) NOT NULL,
   satuan VARCHAR(20) NOT NULL DEFAULT 'kg',
   deskripsi TEXT NULL,
+  gambar VARCHAR(255) NULL,
   status ENUM('Aktif', 'Nonaktif') NOT NULL DEFAULT 'Aktif',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_barang_kategori FOREIGN KEY (id_kategori) REFERENCES kategori_barang (id_kategori) ON DELETE RESTRICT

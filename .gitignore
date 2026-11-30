@@ -14,10 +14,11 @@ frontend/.env
 *.env.local
 *.env.*.local
 
-# Build outputs
+# Build outputs & uploads
 dist/
 frontend/dist/
 build/
+backend/uploads/
 
 # Logs
 npm-debug.log*

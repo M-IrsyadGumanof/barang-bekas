@@ -497,6 +497,13 @@
               class="card-3d bg-gradient-to-br from-white to-emerald-50/40 rounded-2xl border border-emerald-100 p-5 hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-1.5 hover:border-emerald-300 transition-all duration-300 flex flex-col justify-between group"
             >
               <div>
+                <div v-if="item.gambar" class="mb-3.5 rounded-xl overflow-hidden border border-emerald-100 bg-white h-36">
+                  <img 
+                    :src="getImageUrl(item.gambar)" 
+                    :alt="item.nama_barang" 
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
                 <div class="flex items-center justify-between">
                   <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full">
                     {{ item.nama_kategori }}
@@ -596,6 +603,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { transaksiService } from '@/services/transaksiService';
+import { getImageUrl } from '@/services/api';
 import { 
   Recycle, QrCode, LogIn, LayoutDashboard, Menu, X, Tag,
   Layers, ShieldCheck, Info, GitMerge, Sparkles, Building2,

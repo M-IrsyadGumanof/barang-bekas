@@ -4,7 +4,7 @@ const { pool } = require('../config/db');
 exports.getPublicPriceList = async (req, res) => {
   try {
     const [rows] = await pool.query(`
-      SELECT b.id_barang, b.kode_barang, b.nama_barang, b.satuan, b.deskripsi,
+      SELECT b.id_barang, b.kode_barang, b.nama_barang, b.satuan, b.deskripsi, b.gambar,
              kb.nama_kategori,
              h.harga_beli, h.harga_jual, h.tanggal_mulai_berlaku
       FROM barang b

@@ -33,6 +33,14 @@ async function initDatabase() {
     console.log('Menjalankan skema DDL (schema.sql)...');
     const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf-8');
     await connection.query(schemaSql);
+
+    // Pastikan kolom gambar ada pada tabel barang jika database sudah dibuat sebelumnya
+    const [cols] = await connection.query("SHOW COLUMNS FROM barang LIKE 'gambar'");
+    if (cols.length === 0) {
+      await connection.query('ALTER TABLE barang ADD COLUMN gambar VARCHAR(255) NULL AFTER deskripsi');
+      console.log('✅ Kolom gambar ditambahkan ke tabel barang.');
+    }
+
     console.log('✅ Skema tabel berhasil dibuat / diverifikasi!');
 
     // Cek apakah data awal sudah ada
@@ -72,47 +80,93 @@ async function initDatabase() {
       // 4. Insert Kategori Barang
       await connection.query(`
         INSERT INTO kategori_barang (id_kategori, nama_kategori, deskripsi) VALUES
-        (1, 'Kertas & Karton', 'Berbagai olahan kertas, kardus, koran, dan karton bekas'),
-        (2, 'Plastik', 'Botol plastik, botol PET, emberan, dan plastik keras'),
-        (3, 'Logam & Besi', 'Besi tua, besi cor, rangka motor/mobil, seng'),
-        (4, 'Kaleng & Aluminium', 'Kaleng minuman, aluminium tebal/tipis, tembaga')
-        ON DUPLICATE KEY UPDATE nama_kategori=VALUES(nama_kategori)
+        (1, 'Logam & Besi', 'Besi, kropos, filter oli, kaleng, dan seng'),
+        (2, 'Kertas & Kardus', 'Kardus, kertas putih/HVS, kertas buram, kulit buku, dan buku kotor'),
+        (3, 'Botol & Kaca', 'Botol bir dan kemasan kaca bekas'),
+        (4, 'Tembaga & Aluminium', 'Tembaga, kuningan, aluminium lunak/mesin, babet, ACC, dan periuk'),
+        (5, 'Aki & Elektronik', 'Aki mobil, aki motor, dan elemen'),
+        (6, 'Plastik', 'Karah/plastik dan karah hitam')
+        ON DUPLICATE KEY UPDATE nama_kategori=VALUES(nama_kategori), deskripsi=VALUES(deskripsi)
       `);
 
-      // 5. Insert Barang
+      // 5. Insert 24 Barang Bekas (gambar diupload manual melalui halaman Edit Barang)
       await connection.query(`
         INSERT INTO barang (id_barang, id_kategori, kode_barang, nama_barang, satuan, deskripsi, status) VALUES
-        (1, 1, 'BRG-KRD', 'Kardus Bekas Box', 'kg', 'Kardus coklat tebal bebas air dan lem basah', 'Aktif'),
-        (2, 1, 'BRG-KRT', 'Kertas HVS & Buku', 'kg', 'Kertas putih bekas kantor dan buku pelajaran', 'Aktif'),
-        (3, 2, 'BRG-PET', 'Botol Plastik PET Bening', 'kg', 'Botol air mineral bersih tanpa tutup/label tebal', 'Aktif'),
-        (4, 3, 'BRG-BSI', 'Besi Tua Campur', 'kg', 'Potongan besi cor dan rangka besi konstruksi', 'Aktif'),
-        (5, 4, 'BRG-KLG', 'Kaleng Minuman & Makanan', 'kg', 'Kaleng susu dan minuman soda bekas', 'Aktif'),
-        (6, 4, 'BRG-ALM', 'Aluminium Tebal', 'kg', 'Wajan, velg motor bekas, kusen aluminium', 'Aktif')
-        ON DUPLICATE KEY UPDATE nama_barang=VALUES(nama_barang)
+        (1,  1, 'BRG-001', 'Besi', 'kg', 'Besi tua padat dan potongan konstruksi', 'Aktif'),
+        (2,  1, 'BRG-002', 'Kropos', 'kg', 'Besi tipis atau berkarat/kropos', 'Aktif'),
+        (3,  1, 'BRG-003', 'Filter Oli', 'kg', 'Filter oli bekas kendaraan', 'Aktif'),
+        (4,  1, 'BRG-004', 'Kaleng', 'kg', 'Kaleng bekas makanan dan minuman', 'Aktif'),
+        (5,  1, 'BRG-005', 'Seng', 'kg', 'Seng atap atau lembaran seng bekas', 'Aktif'),
+        (6,  2, 'BRG-006', 'Kardus', 'kg', 'Kardus coklat bekas kemasan', 'Aktif'),
+        (7,  3, 'BRG-007', 'Botol Bir', 'kg', 'Botol bir kaca bekas utuh', 'Aktif'),
+        (8,  2, 'BRG-008', 'Kertas Putih/HVS', 'kg', 'Kertas HVS putih bekas kantor/arsip', 'Aktif'),
+        (9,  2, 'BRG-009', 'Kertas Buram', 'kg', 'Kertas buram, koran, atau kertas cetak', 'Aktif'),
+        (10, 2, 'BRG-010', 'Kulit Buku', 'kg', 'Sampul atau kulit buku bekas terpisah', 'Aktif'),
+        (11, 2, 'BRG-011', 'Buku Kotor', 'kg', 'Kulit dengan isi belum terpisah', 'Aktif'),
+        (12, 4, 'BRG-012', 'Tembaga', 'kg', 'Kabel tembaga kupas dan tembaga murni', 'Aktif'),
+        (13, 4, 'BRG-013', 'Kuningan', 'kg', 'Logam kuningan, kran, atau komponen bekas', 'Aktif'),
+        (14, 5, 'BRG-014', 'Aki', 'kg', 'Aki bekas mobil atau kendaraan besar', 'Aktif'),
+        (15, 5, 'BRG-015', 'Aki Motor', 'kg', 'Aki bekas sepeda motor', 'Aktif'),
+        (16, 4, 'BRG-016', 'Alumunium Lunak', 'kg', 'Aluminium lunak seperti kuali, panci, atau plat tipis', 'Aktif'),
+        (17, 4, 'BRG-017', 'Alumunium Mesin', 'kg', 'Aluminium cor/mesin bersih tanpa besi', 'Aktif'),
+        (18, 4, 'BRG-018', 'Babet', 'kg', 'Logam babet / campuran aluminium keras', 'Aktif'),
+        (19, 5, 'BRG-019', 'Elemen', 'kg', 'Elemen bekas aki / komponen logam', 'Aktif'),
+        (20, 4, 'BRG-020', 'Alumunium Mesin Kotor', 'kg', 'Aluminium mesin masih tercampur besi/baut', 'Aktif'),
+        (21, 4, 'BRG-021', 'ACC', 'kg', 'Aluminium ACC bekas', 'Aktif'),
+        (22, 4, 'BRG-022', 'Periuk', 'kg', 'Periuk atau wadah aluminium bekas', 'Aktif'),
+        (23, 6, 'BRG-023', 'Karah/Plastik', 'kg', 'Plastik karah campur / emberan', 'Aktif'),
+        (24, 6, 'BRG-024', 'Karah Hitam', 'kg', 'Plastik karah warna hitam', 'Aktif')
+        ON DUPLICATE KEY UPDATE
+          id_kategori=VALUES(id_kategori),
+          kode_barang=VALUES(kode_barang),
+          nama_barang=VALUES(nama_barang),
+          satuan=VALUES(satuan),
+          deskripsi=VALUES(deskripsi),
+          status=VALUES(status)
       `);
 
-      // 6. Insert Harga Master
+      // 6. Insert Harga Master (Harga Beli sesuai daftar)
       await connection.query(`
         INSERT INTO harga (id_harga, id_barang, harga_beli, harga_jual, tanggal_mulai_berlaku, status_harga) VALUES
-        (1, 1, 2000.00, 2800.00, '2026-09-01', 'Aktif'),
-        (2, 2, 1500.00, 2200.00, '2026-09-01', 'Aktif'),
-        (3, 3, 3500.00, 4800.00, '2026-09-01', 'Aktif'),
-        (4, 4, 4500.00, 6000.00, '2026-09-01', 'Aktif'),
-        (5, 5, 2500.00, 3600.00, '2026-09-01', 'Aktif'),
-        (6, 6, 15000.00, 19500.00, '2026-09-01', 'Aktif')
-        ON DUPLICATE KEY UPDATE harga_beli=VALUES(harga_beli), harga_jual=VALUES(harga_jual)
+        (1,  1,  5300.00,   0.00, CURDATE(), 'Aktif'),
+        (2,  2,  3000.00,   0.00, CURDATE(), 'Aktif'),
+        (3,  3,  2000.00,   0.00, CURDATE(), 'Aktif'),
+        (4,  4,  2500.00,   0.00, CURDATE(), 'Aktif'),
+        (5,  5,  1000.00,   0.00, CURDATE(), 'Aktif'),
+        (6,  6,  1300.00,   0.00, CURDATE(), 'Aktif'),
+        (7,  7,  500.00,    0.00, CURDATE(), 'Aktif'),
+        (8,  8,  1400.00,   0.00, CURDATE(), 'Aktif'),
+        (9,  9,  1000.00,   0.00, CURDATE(), 'Aktif'),
+        (10, 10, 500.00,    0.00, CURDATE(), 'Aktif'),
+        (11, 11, 800.00,    0.00, CURDATE(), 'Aktif'),
+        (12, 12, 130000.00, 0.00, CURDATE(), 'Aktif'),
+        (13, 13, 105000.00, 0.00, CURDATE(), 'Aktif'),
+        (14, 14, 15000.00,  0.00, CURDATE(), 'Aktif'),
+        (15, 15, 14500.00,  0.00, CURDATE(), 'Aktif'),
+        (16, 16, 29000.00,  0.00, CURDATE(), 'Aktif'),
+        (17, 17, 28000.00,  0.00, CURDATE(), 'Aktif'),
+        (18, 18, 15000.00,  0.00, CURDATE(), 'Aktif'),
+        (19, 19, 11000.00,  0.00, CURDATE(), 'Aktif'),
+        (20, 20, 10000.00,  0.00, CURDATE(), 'Aktif'),
+        (21, 21, 20000.00,  0.00, CURDATE(), 'Aktif'),
+        (22, 22, 18000.00,  0.00, CURDATE(), 'Aktif'),
+        (23, 23, 1000.00,   0.00, CURDATE(), 'Aktif'),
+        (24, 24, 500.00,    0.00, CURDATE(), 'Aktif')
+        ON DUPLICATE KEY UPDATE
+          id_barang=VALUES(id_barang),
+          harga_beli=VALUES(harga_beli),
+          status_harga=VALUES(status_harga)
       `);
 
-      // 7. Insert Stok Awal
+      // 7. Inisialisasi Stok Awal = 0 untuk semua barang
       await connection.query(`
-        INSERT INTO stok (id_stok, id_barang, jumlah_stok) VALUES
-        (1, 1, 250.00),
-        (2, 2, 120.00),
-        (3, 3, 180.00),
-        (4, 4, 500.00),
-        (5, 5, 90.00),
-        (6, 6, 65.00)
-        ON DUPLICATE KEY UPDATE jumlah_stok=VALUES(jumlah_stok)
+        INSERT IGNORE INTO stok (id_stok, id_barang, jumlah_stok) VALUES
+        (1, 1, 0.00), (2, 2, 0.00), (3, 3, 0.00), (4, 4, 0.00),
+        (5, 5, 0.00), (6, 6, 0.00), (7, 7, 0.00), (8, 8, 0.00),
+        (9, 9, 0.00), (10, 10, 0.00), (11, 11, 0.00), (12, 12, 0.00),
+        (13, 13, 0.00), (14, 14, 0.00), (15, 15, 0.00), (16, 16, 0.00),
+        (17, 17, 0.00), (18, 18, 0.00), (19, 19, 0.00), (20, 20, 0.00),
+        (21, 21, 0.00), (22, 22, 0.00), (23, 23, 0.00), (24, 24, 0.00)
       `);
 
       console.log('✅ Data seeder berhasil dimasukkan!');

@@ -1,4 +1,16 @@
 const { pool } = require('../config/db');
+const fs = require('fs');
+const path = require('path');
+
+const deleteImageFile = (gambarPath) => {
+  if (!gambarPath) return;
+  const fullPath = path.join(__dirname, '..', gambarPath.replace(/^\//, ''));
+  if (fs.existsSync(fullPath)) {
+    fs.unlink(fullPath, (err) => {
+      if (err) console.error('Gagal menghapus file gambar:', err.message);
+    });
+  }
+};
 
 // FR-19, FR-22: Lihat & Cari Barang (beserta harga aktif & stok)
 exports.getAll = async (req, res) => {
@@ -42,13 +54,15 @@ exports.getAll = async (req, res) => {
   }
 };
 
-// FR-18, FR-27: Tambah Barang baru + harga awal + stok 0
+// Tambah Barang baru + harga awal + stok 0
 exports.create = async (req, res) => {
   const connection = await pool.getConnection();
   try {
     const { id_kategori, nama_barang, satuan, deskripsi, status, harga_beli, harga_jual } = req.body;
+    const gambar = req.file ? `/uploads/barang/${req.file.filename}` : null;
 
     if (!id_kategori || !nama_barang) {
+      if (gambar) deleteImageFile(gambar);
       return res.status(400).json({ success: false, message: 'Kategori dan nama barang wajib diisi.' });
     }
 
@@ -59,9 +73,9 @@ exports.create = async (req, res) => {
     const kode_barang = `BRG-${String(maxId).padStart(3, '0')}`;
 
     const [barangResult] = await connection.query(`
-      INSERT INTO barang (id_kategori, kode_barang, nama_barang, satuan, deskripsi, status)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `, [id_kategori, kode_barang, nama_barang, satuan || 'kg', deskripsi || '', status || 'Aktif']);
+      INSERT INTO barang (id_kategori, kode_barang, nama_barang, satuan, deskripsi, gambar, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `, [id_kategori, kode_barang, nama_barang, satuan || 'kg', deskripsi || '', gambar, status || 'Aktif']);
 
     const id_barang = barangResult.insertId;
 
@@ -69,12 +83,12 @@ exports.create = async (req, res) => {
     await connection.query('INSERT INTO stok (id_barang, jumlah_stok) VALUES (?, 0)', [id_barang]);
 
     // Jika harga beli & jual disertakan, buat riwayat harga master aktif
-    if (harga_beli !== undefined && harga_jual !== undefined) {
+    if (harga_beli !== undefined || harga_jual !== undefined) {
       const today = new Date().toISOString().split('T')[0];
       await connection.query(`
         INSERT INTO harga (id_barang, harga_beli, harga_jual, tanggal_mulai_berlaku, status_harga)
         VALUES (?, ?, ?, ?, 'Aktif')
-      `, [id_barang, Math.max(0, harga_beli), Math.max(0, harga_jual), today]);
+      `, [id_barang, Math.max(0, Number(harga_beli) || 0), Math.max(0, Number(harga_jual) || 0), today]);
     }
 
     await connection.commit();
@@ -82,11 +96,12 @@ exports.create = async (req, res) => {
     return res.status(201).json({
       success: true,
       message: 'Barang berhasil ditambahkan.',
-      data: { id_barang, kode_barang, nama_barang }
+      data: { id_barang, kode_barang, nama_barang, gambar }
     });
 
   } catch (error) {
     await connection.rollback();
+    if (req.file) deleteImageFile(`/uploads/barang/${req.file.filename}`);
     console.error('Error create barang:', error);
     return res.status(500).json({ success: false, message: 'Gagal menambahkan barang: ' + error.message });
   } finally {
@@ -94,34 +109,52 @@ exports.create = async (req, res) => {
   }
 };
 
-// FR-20: Ubah Barang
+// Ubah Barang
 exports.update = async (req, res) => {
   try {
     const { id } = req.params;
-    const { id_kategori, nama_barang, satuan, deskripsi, status } = req.body;
+    const { id_kategori, nama_barang, satuan, deskripsi, status, hapus_gambar } = req.body;
+    const newGambar = req.file ? `/uploads/barang/${req.file.filename}` : null;
 
     if (!id_kategori || !nama_barang) {
+      if (newGambar) deleteImageFile(newGambar);
       return res.status(400).json({ success: false, message: 'Kategori dan nama barang wajib diisi.' });
     }
 
-    const [result] = await pool.query(`
-      UPDATE barang
-      SET id_kategori = ?, nama_barang = ?, satuan = ?, deskripsi = ?, status = ?
-      WHERE id_barang = ?
-    `, [id_kategori, nama_barang, satuan || 'kg', deskripsi || '', status || 'Aktif', id]);
-
-    if (result.affectedRows === 0) {
+    const [existingRows] = await pool.query('SELECT gambar FROM barang WHERE id_barang = ?', [id]);
+    if (existingRows.length === 0) {
+      if (newGambar) deleteImageFile(newGambar);
       return res.status(404).json({ success: false, message: 'Barang tidak ditemukan.' });
     }
 
-    return res.json({ success: true, message: 'Data barang berhasil diperbarui.' });
+    const oldGambar = existingRows[0].gambar;
+    let finalGambar = oldGambar;
+
+    if (newGambar) {
+      finalGambar = newGambar;
+    } else if (hapus_gambar === 'true' || hapus_gambar === true) {
+      finalGambar = null;
+    }
+
+    await pool.query(`
+      UPDATE barang
+      SET id_kategori = ?, nama_barang = ?, satuan = ?, deskripsi = ?, gambar = ?, status = ?
+      WHERE id_barang = ?
+    `, [id_kategori, nama_barang, satuan || 'kg', deskripsi || '', finalGambar, status || 'Aktif', id]);
+
+    if (oldGambar && (newGambar || hapus_gambar === 'true' || hapus_gambar === true)) {
+      deleteImageFile(oldGambar);
+    }
+
+    return res.json({ success: true, message: 'Data barang berhasil diperbarui.', data: { gambar: finalGambar } });
   } catch (error) {
+    if (req.file) deleteImageFile(`/uploads/barang/${req.file.filename}`);
     console.error('Error update barang:', error);
     return res.status(500).json({ success: false, message: 'Gagal memperbarui barang.' });
   }
 };
 
-// FR-21, BR-16: Hapus Barang jika belum pernah ada transaksi
+// Hapus Barang jika belum pernah ada transaksi
 exports.remove = async (req, res) => {
   try {
     const { id } = req.params;
@@ -138,13 +171,18 @@ exports.remove = async (req, res) => {
     if (inBeli > 0 || inJual > 0) {
       return res.status(400).json({
         success: false,
-        message: 'Barang tidak dapat dihapus karena sudah memiliki histori transaksi (BR-16).'
+        message: 'Barang tidak dapat dihapus karena sudah memiliki histori transaksi.'
       });
     }
+
+    const [existingRows] = await pool.query('SELECT gambar FROM barang WHERE id_barang = ?', [id]);
+    const oldGambar = existingRows[0]?.gambar;
 
     await pool.query('DELETE FROM harga WHERE id_barang = ?', [id]);
     await pool.query('DELETE FROM stok WHERE id_barang = ?', [id]);
     await pool.query('DELETE FROM barang WHERE id_barang = ?', [id]);
+
+    if (oldGambar) deleteImageFile(oldGambar);
 
     return res.json({ success: true, message: 'Barang berhasil dihapus.' });
   } catch (error) {
