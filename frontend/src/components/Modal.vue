@@ -1,35 +1,37 @@
 <template>
-  <div 
-    v-if="isOpen" 
-    class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
-    @click.self="$emit('close')"
-  >
+  <Teleport to="body">
     <div 
-      class="bg-white rounded-xl shadow-xl w-full border border-slate-200 overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-150"
-      :class="maxWidthClass"
+      v-if="isOpen" 
+      class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4"
+      @click.self="$emit('close')"
     >
-      <!-- Modal Header -->
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-base font-semibold text-slate-800">{{ title }}</h3>
-        <button 
-          @click="$emit('close')" 
-          class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"
-        >
-          <X class="w-5 h-5" />
-        </button>
-      </div>
+      <div 
+        class="bg-white rounded-2xl shadow-2xl w-full border border-emerald-100 overflow-hidden transform transition-all animate-fade-in-up"
+        :class="maxWidthClass"
+      >
+        <!-- Modal Header -->
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-800">{{ title }}</h3>
+          <button 
+            @click="$emit('close')" 
+            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+          >
+            <X class="w-4 h-4" />
+          </button>
+        </div>
 
-      <!-- Modal Body -->
-      <div class="px-6 py-4 max-h-[75vh] overflow-y-auto">
-        <slot />
-      </div>
+        <!-- Modal Body -->
+        <div class="px-6 py-4 max-h-[75vh] overflow-y-auto">
+          <slot />
+        </div>
 
-      <!-- Modal Footer -->
-      <div v-if="$slots.footer" class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
-        <slot name="footer" />
+        <!-- Modal Footer -->
+        <div v-if="$slots.footer" class="px-6 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-end gap-2">
+          <slot name="footer" />
+        </div>
       </div>
     </div>
-  </div>
+  </Teleport>
 </template>
 
 <script setup>
