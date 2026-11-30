@@ -77,45 +77,58 @@ async function initDatabase() {
         ON DUPLICATE KEY UPDATE nama_pembeli=VALUES(nama_pembeli)
       `);
 
-      // 4. Insert Kategori Barang
-      await connection.query(`
-        INSERT INTO kategori_barang (id_kategori, nama_kategori, deskripsi) VALUES
-        (1, 'Logam & Besi', 'Besi, kropos, filter oli, kaleng, dan seng'),
-        (2, 'Kertas & Kardus', 'Kardus, kertas putih/HVS, kertas buram, kulit buku, dan buku kotor'),
-        (3, 'Botol & Kaca', 'Botol bir dan kemasan kaca bekas'),
-        (4, 'Tembaga & Aluminium', 'Tembaga, kuningan, aluminium lunak/mesin, babet, ACC, dan periuk'),
-        (5, 'Aki & Elektronik', 'Aki mobil, aki motor, dan elemen'),
-        (6, 'Plastik', 'Karah/plastik dan karah hitam')
-        ON DUPLICATE KEY UPDATE nama_kategori=VALUES(nama_kategori), deskripsi=VALUES(deskripsi)
-      `);
+      // 4. Insert Kategori Barang (aman terhadap kategori yang sudah ada)
+      const kategoriList = [
+        ['Logam & Besi', 'Besi, kropos, filter oli, kaleng, dan seng'],
+        ['Kertas & Kardus', 'Kardus, kertas putih/HVS, kertas buram, kulit buku, dan buku kotor'],
+        ['Botol & Kaca', 'Botol bir dan kemasan kaca bekas'],
+        ['Tembaga & Aluminium', 'Tembaga, kuningan, aluminium lunak/mesin, babet, ACC, dan periuk'],
+        ['Aki & Elektronik', 'Aki mobil, aki motor, dan elemen'],
+        ['Plastik', 'Karah/plastik dan karah hitam']
+      ];
+
+      for (const [nama, deskripsi] of kategoriList) {
+        await connection.query(
+          `INSERT INTO kategori_barang (nama_kategori, deskripsi) VALUES (?, ?)
+           ON DUPLICATE KEY UPDATE deskripsi = VALUES(deskripsi)`,
+          [nama, deskripsi]
+        );
+      }
+
+      const [katRows] = await connection.query('SELECT id_kategori, nama_kategori FROM kategori_barang');
+      const katMap = Object.fromEntries(katRows.map(r => [r.nama_kategori, r.id_kategori]));
 
       // 5. Insert 24 Barang Bekas (gambar diupload manual melalui halaman Edit Barang)
+      const barangList = [
+        [1,  katMap['Logam & Besi'],        'BRG-001', 'Besi', 'kg', 'Besi tua padat dan potongan konstruksi'],
+        [2,  katMap['Logam & Besi'],        'BRG-002', 'Kropos', 'kg', 'Besi tipis atau berkarat/kropos'],
+        [3,  katMap['Logam & Besi'],        'BRG-003', 'Filter Oli', 'kg', 'Filter oli bekas kendaraan'],
+        [4,  katMap['Logam & Besi'],        'BRG-004', 'Kaleng', 'kg', 'Kaleng bekas makanan dan minuman'],
+        [5,  katMap['Logam & Besi'],        'BRG-005', 'Seng', 'kg', 'Seng atap atau lembaran seng bekas'],
+        [6,  katMap['Kertas & Kardus'],     'BRG-006', 'Kardus', 'kg', 'Kardus coklat bekas kemasan'],
+        [7,  katMap['Botol & Kaca'],        'BRG-007', 'Botol Bir', 'kg', 'Botol bir kaca bekas utuh'],
+        [8,  katMap['Kertas & Kardus'],     'BRG-008', 'Kertas Putih/HVS', 'kg', 'Kertas HVS putih bekas kantor/arsip'],
+        [9,  katMap['Kertas & Kardus'],     'BRG-009', 'Kertas Buram', 'kg', 'Kertas buram, koran, atau kertas cetak'],
+        [10, katMap['Kertas & Kardus'],     'BRG-010', 'Kulit Buku', 'kg', 'Sampul atau kulit buku bekas terpisah'],
+        [11, katMap['Kertas & Kardus'],     'BRG-011', 'Buku Kotor', 'kg', 'Kulit dengan isi belum terpisah'],
+        [12, katMap['Tembaga & Aluminium'], 'BRG-012', 'Tembaga', 'kg', 'Kabel tembaga kupas dan tembaga murni'],
+        [13, katMap['Tembaga & Aluminium'], 'BRG-013', 'Kuningan', 'kg', 'Logam kuningan, kran, atau komponen bekas'],
+        [14, katMap['Aki & Elektronik'],    'BRG-014', 'Aki', 'kg', 'Aki bekas mobil atau kendaraan besar'],
+        [15, katMap['Aki & Elektronik'],    'BRG-015', 'Aki Motor', 'kg', 'Aki bekas sepeda motor'],
+        [16, katMap['Tembaga & Aluminium'], 'BRG-016', 'Alumunium Lunak', 'kg', 'Aluminium lunak seperti kuali, panci, atau plat tipis'],
+        [17, katMap['Tembaga & Aluminium'], 'BRG-017', 'Alumunium Mesin', 'kg', 'Aluminium cor/mesin bersih tanpa besi'],
+        [18, katMap['Tembaga & Aluminium'], 'BRG-018', 'Babet', 'kg', 'Logam babet / campuran aluminium keras'],
+        [19, katMap['Aki & Elektronik'],    'BRG-019', 'Elemen', 'kg', 'Elemen bekas aki / komponen logam'],
+        [20, katMap['Tembaga & Aluminium'], 'BRG-020', 'Alumunium Mesin Kotor', 'kg', 'Aluminium mesin masih tercampur besi/baut'],
+        [21, katMap['Tembaga & Aluminium'], 'BRG-021', 'ACC', 'kg', 'Aluminium ACC bekas'],
+        [22, katMap['Tembaga & Aluminium'], 'BRG-022', 'Periuk', 'kg', 'Periuk atau wadah aluminium bekas'],
+        [23, katMap['Plastik'],             'BRG-023', 'Karah/Plastik', 'kg', 'Plastik karah campur / emberan'],
+        [24, katMap['Plastik'],             'BRG-024', 'Karah Hitam', 'kg', 'Plastik karah warna hitam']
+      ];
+
       await connection.query(`
-        INSERT INTO barang (id_barang, id_kategori, kode_barang, nama_barang, satuan, deskripsi, status) VALUES
-        (1,  1, 'BRG-001', 'Besi', 'kg', 'Besi tua padat dan potongan konstruksi', 'Aktif'),
-        (2,  1, 'BRG-002', 'Kropos', 'kg', 'Besi tipis atau berkarat/kropos', 'Aktif'),
-        (3,  1, 'BRG-003', 'Filter Oli', 'kg', 'Filter oli bekas kendaraan', 'Aktif'),
-        (4,  1, 'BRG-004', 'Kaleng', 'kg', 'Kaleng bekas makanan dan minuman', 'Aktif'),
-        (5,  1, 'BRG-005', 'Seng', 'kg', 'Seng atap atau lembaran seng bekas', 'Aktif'),
-        (6,  2, 'BRG-006', 'Kardus', 'kg', 'Kardus coklat bekas kemasan', 'Aktif'),
-        (7,  3, 'BRG-007', 'Botol Bir', 'kg', 'Botol bir kaca bekas utuh', 'Aktif'),
-        (8,  2, 'BRG-008', 'Kertas Putih/HVS', 'kg', 'Kertas HVS putih bekas kantor/arsip', 'Aktif'),
-        (9,  2, 'BRG-009', 'Kertas Buram', 'kg', 'Kertas buram, koran, atau kertas cetak', 'Aktif'),
-        (10, 2, 'BRG-010', 'Kulit Buku', 'kg', 'Sampul atau kulit buku bekas terpisah', 'Aktif'),
-        (11, 2, 'BRG-011', 'Buku Kotor', 'kg', 'Kulit dengan isi belum terpisah', 'Aktif'),
-        (12, 4, 'BRG-012', 'Tembaga', 'kg', 'Kabel tembaga kupas dan tembaga murni', 'Aktif'),
-        (13, 4, 'BRG-013', 'Kuningan', 'kg', 'Logam kuningan, kran, atau komponen bekas', 'Aktif'),
-        (14, 5, 'BRG-014', 'Aki', 'kg', 'Aki bekas mobil atau kendaraan besar', 'Aktif'),
-        (15, 5, 'BRG-015', 'Aki Motor', 'kg', 'Aki bekas sepeda motor', 'Aktif'),
-        (16, 4, 'BRG-016', 'Alumunium Lunak', 'kg', 'Aluminium lunak seperti kuali, panci, atau plat tipis', 'Aktif'),
-        (17, 4, 'BRG-017', 'Alumunium Mesin', 'kg', 'Aluminium cor/mesin bersih tanpa besi', 'Aktif'),
-        (18, 4, 'BRG-018', 'Babet', 'kg', 'Logam babet / campuran aluminium keras', 'Aktif'),
-        (19, 5, 'BRG-019', 'Elemen', 'kg', 'Elemen bekas aki / komponen logam', 'Aktif'),
-        (20, 4, 'BRG-020', 'Alumunium Mesin Kotor', 'kg', 'Aluminium mesin masih tercampur besi/baut', 'Aktif'),
-        (21, 4, 'BRG-021', 'ACC', 'kg', 'Aluminium ACC bekas', 'Aktif'),
-        (22, 4, 'BRG-022', 'Periuk', 'kg', 'Periuk atau wadah aluminium bekas', 'Aktif'),
-        (23, 6, 'BRG-023', 'Karah/Plastik', 'kg', 'Plastik karah campur / emberan', 'Aktif'),
-        (24, 6, 'BRG-024', 'Karah Hitam', 'kg', 'Plastik karah warna hitam', 'Aktif')
+        INSERT INTO barang (id_barang, id_kategori, kode_barang, nama_barang, satuan, deskripsi, status)
+        VALUES ?
         ON DUPLICATE KEY UPDATE
           id_kategori=VALUES(id_kategori),
           kode_barang=VALUES(kode_barang),
@@ -123,7 +136,7 @@ async function initDatabase() {
           satuan=VALUES(satuan),
           deskripsi=VALUES(deskripsi),
           status=VALUES(status)
-      `);
+      `, [barangList.map(([id, katId, kode, nama, satuan, deskripsi]) => [id, katId, kode, nama, satuan, deskripsi, 'Aktif'])]);
 
       // 6. Insert Harga Master (Harga Beli sesuai daftar)
       await connection.query(`
