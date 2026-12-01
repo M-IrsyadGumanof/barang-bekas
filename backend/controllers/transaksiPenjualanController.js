@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { pool } = require('../config/db');
-const { generateQrDataUrl } = require('../services/qrService');
+const { generateQrDataUrl, buildVerificationUrl } = require('../services/qrService');
 
 // Format: TRX-JL-YYYYMMDD-XXXX
 async function generateNoTransaksiPenjualan(connection) {
@@ -126,7 +126,7 @@ exports.create = async (req, res) => {
 
     await connection.commit();
 
-    const qrDataUrl = await generateQrDataUrl(qr_token);
+    const qrDataUrl = await generateQrDataUrl(buildVerificationUrl(qr_token, req));
 
     return res.status(201).json({
       success: true,
@@ -224,7 +224,7 @@ exports.getById = async (req, res) => {
       SELECT * FROM pembayaran WHERE jenis_transaksi = 'Penjualan' AND id_transaksi = ?
     `, [id]);
 
-    const qrCode = transaksi.qr_token ? await generateQrDataUrl(transaksi.qr_token) : null;
+    const qrCode = transaksi.qr_token ? await generateQrDataUrl(buildVerificationUrl(transaksi.qr_token, req)) : null;
 
     return res.json({
       success: true,

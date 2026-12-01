@@ -31,14 +31,20 @@ exports.getPublicPriceList = async (req, res) => {
   }
 };
 
-// Verifikasi Bukti Transaksi via QR Token atau Nomor Transaksi
+// Verifikasi Bukti Transaksi via QR Token atau Nomor Transaksi (Pembelian & Penjualan)
 exports.verifyTransaction = async (req, res) => {
   try {
-    const { token } = req.params;
+    let { token } = req.params;
+    if (token && token.includes('/verifikasi/')) {
+      token = token.split('/verifikasi/').pop();
+    }
+    token = decodeURIComponent(token || '').trim();
 
-    // Cari di pembelian
+    // 1. Cari di transaksi_pembelian
     const [beliRows] = await pool.query(`
-      SELECT tp.nomor_transaksi, tp.tanggal_transaksi, tp.total_pembelian, tp.status_pembayaran,
+      SELECT tp.id_pembelian, tp.nomor_transaksi, tp.tanggal_transaksi,
+             tp.total_pembelian AS total_transaksi, tp.total_pembelian,
+             tp.status_pembayaran, tp.catatan,
              p.nama_pemasok, p.kode_pemasok, 'Pembelian' as jenis_transaksi
       FROM transaksi_pembelian tp
       JOIN pemasok p ON tp.id_pemasok = p.id_pemasok
@@ -49,12 +55,41 @@ exports.verifyTransaction = async (req, res) => {
       const transaksi = beliRows[0];
       const [items] = await pool.query(`
         SELECT dtp.jumlah_berat, dtp.harga_beli_satuan as harga_satuan, dtp.subtotal,
-               b.nama_barang, b.satuan
+               b.nama_barang, b.satuan, kb.nama_kategori
         FROM detail_transaksi_pembelian dtp
-        JOIN transaksi_pembelian tp ON dtp.id_pembelian = tp.id_pembelian
         JOIN barang b ON dtp.id_barang = b.id_barang
-        WHERE tp.nomor_transaksi = ?
-      `, [transaksi.nomor_transaksi]);
+        JOIN kategori_barang kb ON b.id_kategori = kb.id_kategori
+        WHERE dtp.id_pembelian = ?
+      `, [transaksi.id_pembelian]);
+
+      return res.json({
+        success: true,
+        valid: true,
+        data: { ...transaksi, items }
+      });
+    }
+
+    // 2. Cari di transaksi_penjualan
+    const [jualRows] = await pool.query(`
+      SELECT tj.id_penjualan, tj.nomor_transaksi, tj.tanggal_transaksi,
+             tj.total_penjualan AS total_transaksi, tj.total_penjualan,
+             tj.status_pembayaran, tj.catatan,
+             pb.nama_pembeli, pb.kode_pembeli, 'Penjualan' as jenis_transaksi
+      FROM transaksi_penjualan tj
+      JOIN pembeli pb ON tj.id_pembeli = pb.id_pembeli
+      WHERE tj.qr_token = ? OR tj.nomor_transaksi = ?
+    `, [token, token]);
+
+    if (jualRows.length > 0) {
+      const transaksi = jualRows[0];
+      const [items] = await pool.query(`
+        SELECT dtj.jumlah_berat, dtj.harga_jual_satuan as harga_satuan, dtj.subtotal,
+               b.nama_barang, b.satuan, kb.nama_kategori
+        FROM detail_transaksi_penjualan dtj
+        JOIN barang b ON dtj.id_barang = b.id_barang
+        JOIN kategori_barang kb ON b.id_kategori = kb.id_kategori
+        WHERE dtj.id_penjualan = ?
+      `, [transaksi.id_penjualan]);
 
       return res.json({
         success: true,

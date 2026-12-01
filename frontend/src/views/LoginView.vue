@@ -280,7 +280,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { 
   Recycle, Sparkles, Scale, QrCode, TrendingUp, 
@@ -289,6 +289,7 @@ import {
 } from 'lucide-vue-next';
 
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
 
 const username = ref('admin');
@@ -323,7 +324,10 @@ const handleLogin = async () => {
   try {
     const result = await authStore.login(username.value.trim(), password.value);
     if (result.success) {
-      router.push('/dashboard');
+      const redirectPath = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/')
+        ? route.query.redirect
+        : '/dashboard';
+      router.push(redirectPath);
     } else {
       errorMessage.value = result.message || 'Kredensial tidak valid. Silakan periksa kembali username dan password Anda.';
     }
