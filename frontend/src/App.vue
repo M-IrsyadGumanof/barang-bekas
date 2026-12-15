@@ -1,6 +1,6 @@
 <template>
   <div 
-    class="bg-gradient-to-br from-emerald-50/40 via-slate-50 to-teal-50/30 text-slate-800 flex flex-col font-sans antialiased"
+    class="bg-[#FAF9F6] text-stone-900 flex flex-col font-sans antialiased"
     :class="showLayout ? 'h-screen overflow-hidden' : 'min-h-screen'"
   >
     <!-- Navbar untuk halaman terautentikasi -->

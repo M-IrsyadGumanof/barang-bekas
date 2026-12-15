@@ -3,7 +3,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-xl font-bold text-slate-900">Transaksi Pembelian (Timbang Masuk)</h2>
-        <p class="text-xs text-slate-500">Pencatatan pembelian barang bekas dari pemasok / nasabah lapak (FR-29)</p>
+        <p class="text-xs text-slate-500">Pencatatan pembelian barang bekas dari pemasok / nasabah lapak</p>
       </div>
       <router-link 
         to="/pembelian/buat" 

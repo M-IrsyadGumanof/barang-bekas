@@ -1,27 +1,27 @@
 <template>
-  <header class="bg-white/85 backdrop-blur-xl border-b border-emerald-100 sticky top-0 z-30 px-4 sm:px-6 py-3 flex items-center justify-between shadow-sm shadow-emerald-950/5">
+  <header class="bg-white/95 backdrop-blur-md border-b border-stone-200 sticky top-0 z-30 px-4 sm:px-6 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
       <button 
         @click="$emit('toggle-sidebar')" 
-        class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition"
+        class="lg:hidden p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition"
         aria-label="Toggle Menu"
       >
         <Menu class="w-5 h-5" />
       </button>
 
       <router-link to="/dashboard" class="flex items-center gap-2.5 group lg:hidden">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+        <div class="w-8 h-8 rounded-lg bg-green-700 text-white flex items-center justify-center font-bold text-sm">
           <Recycle class="w-4 h-4" />
         </div>
-        <span class="font-extrabold text-slate-800 text-sm tracking-tight">K.A.G Pengepul</span>
+        <span class="font-bold font-display text-stone-900 text-sm tracking-tight">K.A.G Pengepul</span>
       </router-link>
 
-      <div class="hidden lg:flex items-center gap-2 text-xs text-slate-500">
-        <span class="font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">
+      <div class="hidden lg:flex items-center gap-2 text-xs text-stone-500">
+        <span class="font-semibold text-green-800 bg-green-50 px-2.5 py-1 rounded-md border border-green-200/80">
           Panel Manajemen
         </span>
-        <span class="text-slate-300">/</span>
-        <span class="font-bold text-slate-700">{{ pageTitle }}</span>
+        <span class="text-stone-300">/</span>
+        <span class="font-semibold text-stone-800">{{ pageTitle }}</span>
       </div>
     </div>
 
@@ -29,23 +29,23 @@
     <div class="flex items-center gap-3">
       <router-link 
         to="/" 
-        class="hidden md:flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/60 px-3 py-1.5 rounded-xl font-semibold transition"
+        class="hidden md:flex items-center gap-1.5 text-xs text-stone-700 bg-stone-100 hover:bg-stone-200/80 border border-stone-200 px-3 py-1.5 rounded-lg font-semibold transition"
       >
-        <Globe class="w-3.5 h-3.5" />
+        <Globe class="w-3.5 h-3.5 text-green-700" />
         Halaman Publik
       </router-link>
 
-      <div class="flex items-center gap-2.5 border-l border-emerald-100 pl-3">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+      <div class="flex items-center gap-2.5 border-l border-stone-200 pl-3">
+        <div class="w-8 h-8 rounded-lg bg-green-700 text-white flex items-center justify-center font-bold text-xs">
           {{ userInitial }}
         </div>
         <div class="text-left hidden sm:block">
-          <p class="text-xs font-bold text-slate-800 leading-tight">
+          <p class="text-xs font-bold text-stone-800 leading-tight">
             {{ authStore.currentUser?.nama_pemasok || authStore.currentUser?.username }}
           </p>
           <span 
-            class="text-[10px] px-1.5 py-0.5 rounded-md font-semibold inline-block mt-0.5"
-            :class="authStore.isPemilik ? 'bg-emerald-100 text-emerald-800' : 'bg-teal-100 text-teal-800'"
+            class="text-[10px] px-1.5 py-0.5 rounded font-semibold inline-block mt-0.5"
+            :class="authStore.isPemilik ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'"
           >
             {{ authStore.currentUser?.role }}
           </span>

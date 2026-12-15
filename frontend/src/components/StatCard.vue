@@ -1,12 +1,12 @@
 <template>
-  <div class="bg-white rounded-2xl border border-emerald-100/90 p-5 shadow-sm hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
-    <!-- Top subtle gradient accent -->
-    <div class="absolute top-0 inset-x-0 h-1 opacity-80 group-hover:opacity-100 transition-opacity" :class="topBarClass"></div>
+  <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-emerald-200 hover:-translate-y-0.5 transition-all duration-200 relative overflow-hidden group">
+    <!-- Top subtle accent -->
+    <div class="absolute top-0 inset-x-0 h-1 opacity-85 group-hover:opacity-100 transition-opacity" :class="topBarClass"></div>
 
     <div class="flex items-start justify-between gap-3">
       <div>
-        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{{ title }}</span>
-        <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5 tracking-tight font-mono">
+        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ title }}</span>
+        <div class="text-2xl sm:text-[26px] font-extrabold font-display text-slate-900 mt-1.5 tracking-tight font-mono">
           {{ value }}
         </div>
       </div>

@@ -3,7 +3,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-xl font-bold text-slate-900">Kelola Stok Gudang</h2>
-        <p class="text-xs text-slate-500">Monitoring ketersediaan fisik barang bekas siap jual (FR-36, FR-37, FR-38)</p>
+        <p class="text-xs text-slate-500">Monitoring ketersediaan fisik barang bekas siap jual</p>
       </div>
       <button 
         @click="openAdjustModal"

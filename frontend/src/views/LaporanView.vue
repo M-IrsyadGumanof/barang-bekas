@@ -3,7 +3,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-xl font-bold text-slate-900">Laporan & Keuntungan Usaha</h2>
-        <p class="text-xs text-slate-500">Rekapitulasi pembelian, penjualan, stok, dan estimasi keuntungan kotor (FR-45 s/d FR-51)</p>
+        <p class="text-xs text-slate-500">Rekapitulasi pembelian, penjualan, stok, dan estimasi keuntungan kotor</p>
       </div>
       <button 
         @click="printReport"
@@ -67,7 +67,7 @@
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Estimasi Laba Kotor (FR-51)</span>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Estimasi Laba Kotor</span>
         <div 
           class="text-2xl font-black mt-2 font-mono"
           :class="(summary.estimasi_keuntungan_kotor || 0) >= 0 ? 'text-emerald-700' : 'text-red-700'"

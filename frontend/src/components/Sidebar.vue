@@ -1,21 +1,21 @@
 <template>
   <aside 
-    class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-emerald-100/90 text-slate-600 transform transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:h-full shrink-0 flex flex-col justify-between shadow-sm"
+    class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-stone-200 text-stone-600 transform transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:h-full shrink-0 flex flex-col justify-between"
     :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
   >
     <div class="overflow-y-auto flex-1">
       <!-- Brand Sidebar Header -->
-      <div class="px-5 py-4 border-b border-emerald-100/80 flex items-center justify-between">
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
         <router-link to="/dashboard" class="flex items-center gap-2.5 group">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white font-bold flex items-center justify-center text-sm shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+          <div class="w-9 h-9 rounded-lg bg-green-700 text-white font-bold flex items-center justify-center text-sm group-hover:bg-green-800 transition-colors">
             <Recycle class="w-5 h-5" />
           </div>
           <div>
-            <h1 class="text-sm font-black text-slate-900 tracking-tight leading-none">K.A.G SISTEM</h1>
-            <p class="text-[10px] text-emerald-600 font-semibold mt-0.5">Pengepul Barang Bekas</p>
+            <h1 class="text-sm font-extrabold font-display text-stone-900 tracking-tight leading-none">K.A.G SISTEM</h1>
+            <p class="text-[11px] text-green-700 font-semibold mt-0.5">Pengepul Barang Bekas</p>
           </div>
         </router-link>
-        <button @click="$emit('close')" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-emerald-50 hover:text-emerald-700">
+        <button @click="$emit('close')" class="lg:hidden p-1.5 rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-800">
           <X class="w-4 h-4" />
         </button>
       </div>
@@ -26,10 +26,10 @@
         <router-link 
           to="/dashboard" 
           @click="$emit('close')"
-          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-200"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors duration-150"
           :class="$route.path === '/dashboard' 
-            ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/20' 
-            : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'"
+            ? 'bg-green-700 text-white' 
+            : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'"
         >
           <LayoutDashboard class="w-4 h-4" />
           <span>Dashboard</span>

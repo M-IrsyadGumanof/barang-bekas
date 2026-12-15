@@ -2,7 +2,7 @@
   <div class="space-y-5">
     <div>
       <h2 class="text-xl font-bold text-slate-900">Riwayat Setoran Timbang Saya</h2>
-      <p class="text-xs text-slate-500">Daftar transaksi penimbangan barang bekas yang Anda setorkan ke pengepul (FR-33, FR-34)</p>
+      <p class="text-xs text-slate-500">Daftar transaksi penimbangan barang bekas yang Anda setorkan ke pengepul</p>
     </div>
 
     <!-- Alert / Pesan -->

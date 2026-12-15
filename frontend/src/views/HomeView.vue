@@ -324,7 +324,7 @@
               Solusi Digitalisasi Pencatatan Transaksi, Stok Gudang, dan Laporan Usaha
             </h3>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Sebelumnya, usaha pengepul barang bekas menghadapi kendala keterbukaan informasi harga bagi pemasok serta pencatatan timbangan dan keuangan yang masih dilakukan secara manual di buku tulis—rawan hilang, rusak, dan sulit direkap.
+              Sebelumnya, usaha pengepul barang bekas menghadapi kendala keterbukaan informasi harga bagi pemasok serta pencatatan timbangan dan keuangan yang masih dilakukan secara manual di buku tulis, yang rawan hilang, rusak, dan sulit direkap.
             </p>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Website ini hadir menjembatani <strong>Pemilik/Pengepul</strong> dan <strong>Pemasok</strong> dalam satu sistem terpusat. Setiap transaksi timbang tercatat rapi lengkap dengan bukti QR Code yang dapat diverifikasi secara mandiri.
