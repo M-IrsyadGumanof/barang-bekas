@@ -8,6 +8,10 @@ export const authService = {
   async getProfile() {
     const response = await api.get('/auth/profile');
     return response.data;
+  },
+  async updateProfile(data) {
+    const response = await api.put('/auth/profile', data);
+    return response.data;
   }
 };
 

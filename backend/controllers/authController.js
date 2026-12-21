@@ -115,3 +115,128 @@ exports.getProfile = async (req, res) => {
   }
 };
 
+/**
+ * Update Current User Profile (Pemilik & Pemasok)
+ */
+exports.updateProfile = async (req, res) => {
+  const connection = await pool.getConnection();
+  try {
+    const id_user = req.user.id_user;
+    const {
+      username,
+      email,
+      current_password,
+      new_password,
+      nama_pemasok,
+      nomor_telepon,
+      alamat
+    } = req.body;
+
+    const [userRows] = await connection.query('SELECT * FROM users WHERE id_user = ?', [id_user]);
+    if (userRows.length === 0) {
+      return res.status(404).json({ success: false, message: 'User tidak ditemukan.' });
+    }
+    const user = userRows[0];
+
+    const cleanUsername = String(username ?? user.username).trim();
+    const cleanEmail = String(email ?? user.email).trim();
+
+    if (!cleanUsername || !cleanEmail) {
+      return res.status(400).json({ success: false, message: 'Username dan email wajib diisi.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ success: false, message: 'Format email tidak valid.' });
+    }
+
+    const [duplicate] = await connection.query(
+      'SELECT id_user FROM users WHERE (username = ? OR email = ?) AND id_user <> ? LIMIT 1',
+      [cleanUsername, cleanEmail, id_user]
+    );
+    if (duplicate.length > 0) {
+      return res.status(400).json({ success: false, message: 'Username atau email sudah digunakan akun lain.' });
+    }
+
+    let passwordHash = user.password_hash;
+    if (new_password) {
+      if (!current_password) {
+        return res.status(400).json({ success: false, message: 'Password saat ini wajib diisi untuk mengganti password.' });
+      }
+      if (String(new_password).length < 6) {
+        return res.status(400).json({ success: false, message: 'Password baru minimal 6 karakter.' });
+      }
+      const isMatch = await bcrypt.compare(String(current_password), user.password_hash);
+      if (!isMatch) {
+        return res.status(400).json({ success: false, message: 'Password saat ini salah.' });
+      }
+      passwordHash = await bcrypt.hash(String(new_password), 10);
+    }
+
+    let pemasokUpdate = null;
+    if (user.role === 'Pemasok') {
+      const [pemasokRows] = await connection.query('SELECT * FROM pemasok WHERE id_user = ?', [id_user]);
+      if (pemasokRows.length > 0) {
+        const p = pemasokRows[0];
+        const cleanNama = String(nama_pemasok ?? p.nama_pemasok ?? '').trim();
+        const cleanTelp = String(nomor_telepon ?? p.nomor_telepon ?? '').trim();
+        const cleanAlamat = alamat !== undefined ? String(alamat ?? '').trim() : p.alamat;
+        if (!cleanNama || !cleanTelp) {
+          return res.status(400).json({ success: false, message: 'Nama pemasok dan nomor telepon wajib diisi.' });
+        }
+        pemasokUpdate = {
+          id_pemasok: p.id_pemasok,
+          nama_pemasok: cleanNama,
+          nomor_telepon: cleanTelp,
+          alamat: cleanAlamat
+        };
+      }
+    }
+
+    await connection.beginTransaction();
+    await connection.query(
+      'UPDATE users SET username = ?, email = ?, password_hash = ? WHERE id_user = ?',
+      [cleanUsername, cleanEmail, passwordHash, id_user]
+    );
+    if (pemasokUpdate) {
+      await connection.query(
+        'UPDATE pemasok SET nama_pemasok = ?, nomor_telepon = ?, alamat = ? WHERE id_pemasok = ?',
+        [pemasokUpdate.nama_pemasok, pemasokUpdate.nomor_telepon, pemasokUpdate.alamat, pemasokUpdate.id_pemasok]
+      );
+    }
+    await connection.commit();
+
+    const [updatedRows] = await pool.query(
+      `SELECT u.id_user, u.username, u.email, u.role, u.status_akun, u.created_at,
+              p.id_pemasok, p.kode_pemasok, p.nama_pemasok, p.nomor_telepon, p.alamat
+       FROM users u
+       LEFT JOIN pemasok p ON u.id_user = p.id_user
+       WHERE u.id_user = ?`,
+      [id_user]
+    );
+    const updated = updatedRows[0];
+
+    const payload = {
+      id_user: updated.id_user,
+      username: updated.username,
+      email: updated.email,
+      role: updated.role,
+      id_pemasok: updated.id_pemasok || null,
+      nama_pemasok: updated.nama_pemasok || null
+    };
+    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+
+    return res.json({
+      success: true,
+      message: 'Profil berhasil diperbarui.',
+      token,
+      user: payload,
+      profile: updated
+    });
+  } catch (error) {
+    try { await connection.rollback(); } catch (_) { /* ignore */ }
+    console.error('Error updateProfile:', error);
+    return res.status(500).json({ success: false, message: 'Gagal memperbarui profil pengguna.' });
+  } finally {
+    connection.release();
+  }
+};
+

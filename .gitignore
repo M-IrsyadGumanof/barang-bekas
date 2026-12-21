@@ -28,6 +28,11 @@ pnpm-debug.log*
 lerna-debug.log*
 *.log
 
+# k6 generated reports (keep template & placeholder)
+testing/k6/reports/*
+!testing/k6/reports/.gitkeep
+!testing/k6/reports/LAPORAN_TEMPLATE.md
+
 # Editor & OS files
 .vscode/
 .idea/
