@@ -1,0 +1,14 @@
+{
+  "name": "kag-k6-performance-testing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Performance testing Grafana k6 untuk Sistem Informasi Pengepul Barang Bekas K.A.G (alur Pemasok/user)",
+  "scripts": {
+    "smoke": "k6 run scenarios/smoke-test.js",
+    "load": "k6 run scenarios/load-test.js",
+    "stress": "k6 run scenarios/stress-test.js",
+    "spike": "k6 run scenarios/spike-test.js",
+    "soak": "k6 run scenarios/soak-test.js"
+  }
+}
