@@ -7,7 +7,7 @@
       </div>
       <button 
         @click="openUpdateModal"
-        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition shadow-sm flex items-center gap-1.5 self-start"
+        class="glass-btn-primary text-xs px-4 py-2.5 self-start"
       >
         <Coins class="w-4 h-4" />
         Tetapkan Harga Baru
@@ -15,20 +15,20 @@
     </div>
 
     <!-- Alert -->
-    <div v-if="alertMessage" class="p-3 rounded-lg text-xs" :class="alertSuccess ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200'">
+    <div v-if="alertMessage" class="p-3 rounded-lg text-xs" :class="alertSuccess ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'">
       {{ alertMessage }}
     </div>
 
     <!-- Tabel Histori Perubahan Harga -->
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+    <div class="glass-surface rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-emerald-500/10 flex items-center justify-between">
         <h3 class="font-bold text-slate-800 text-sm">Riwayat & Status Harga Master</h3>
         <span class="text-xs text-slate-400">Total catatan: {{ historyList.length }}</span>
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px]">
+        <table class="glass-table text-left text-xs">
+          <thead class="text-[10px]">
             <tr>
               <th class="py-3 px-4">Nama Barang</th>
               <th class="py-3 px-4">Kategori</th>
@@ -39,20 +39,20 @@
               <th class="py-3 px-4">Status</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="h in historyList" :key="h.id_harga" class="hover:bg-slate-50">
+          <tbody>
+            <tr v-for="h in historyList" :key="h.id_harga" class="hover:bg-emerald-50/40">
               <td class="py-3 px-4 font-semibold text-slate-800">{{ h.nama_barang }}</td>
               <td class="py-3 px-4 text-slate-500">{{ h.nama_kategori }}</td>
               <td class="py-3 px-4 font-medium text-slate-700">Rp {{ Number(h.harga_beli).toLocaleString('id-ID') }} / {{ h.satuan }}</td>
-              <td class="py-3 px-4 font-bold text-blue-700">Rp {{ Number(h.harga_jual).toLocaleString('id-ID') }} / {{ h.satuan }}</td>
+              <td class="py-3 px-4 font-bold text-teal-700">Rp {{ Number(h.harga_jual).toLocaleString('id-ID') }} / {{ h.satuan }}</td>
               <td class="py-3 px-4 font-semibold text-emerald-700">
                 +Rp {{ Number(h.harga_jual - h.harga_beli).toLocaleString('id-ID') }}
               </td>
               <td class="py-3 px-4 text-slate-600 font-mono">{{ formatDate(h.tanggal_mulai_berlaku) }}</td>
               <td class="py-3 px-4">
                 <span 
-                  class="text-[10px] font-semibold px-2 py-0.5 rounded"
-                  :class="h.status_harga === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-400'"
+                  class="glass-badge text-[10px]"
+                  :class="h.status_harga === 'Aktif' ? 'glass-badge-emerald' : 'glass-badge-slate'"
                 >
                   {{ h.status_harga }}
                 </span>
@@ -79,7 +79,7 @@
           <select 
             v-model="form.id_barang" 
             required 
-            class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            class="glass-select w-full px-3 py-2 text-xs"
           >
             <option disabled value="">Pilih Barang...</option>
             <option v-for="b in barangOptions" :key="b.id_barang" :value="b.id_barang">
@@ -96,7 +96,7 @@
             min="0"
             required
             placeholder="cth: 2500"
-            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            class="glass-input px-3 py-2 text-xs"
           />
         </div>
 
@@ -108,7 +108,7 @@
             min="0"
             required
             placeholder="cth: 3500"
-            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            class="glass-input px-3 py-2 text-xs"
           />
         </div>
 
@@ -118,7 +118,7 @@
             v-model="form.tanggal_mulai_berlaku" 
             type="date" 
             required
-            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            class="glass-input px-3 py-2 text-xs"
           />
         </div>
 
@@ -126,13 +126,13 @@
           <button 
             type="button" 
             @click="modalOpen = false" 
-            class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium"
+            class="glass-btn-ghost px-3.5 py-2 text-xs"
           >
             Batal
           </button>
           <button 
             type="submit" 
-            class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition"
+            class="glass-btn-primary px-4 py-2 text-xs"
           >
             Simpan Harga Baru
           </button>

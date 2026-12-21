@@ -10,27 +10,27 @@
       </div>
       <router-link 
         to="/pembelian" 
-        class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-emerald-700 bg-white border border-slate-200 hover:border-emerald-200 px-3.5 py-2 rounded-xl transition self-start"
+        class="glass-btn-ghost px-3.5 py-2 text-xs self-start"
       >
         &larr; Batal &amp; Kembali
       </router-link>
     </div>
 
     <!-- Error Alert -->
-    <div v-if="errorMessage" class="p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-xl flex items-center gap-2">
-      <AlertCircle class="w-4 h-4 shrink-0 text-red-500" />
+    <div v-if="errorMessage" class="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium rounded-xl flex items-center gap-2">
+      <AlertCircle class="w-4 h-4 shrink-0 text-rose-500" />
       <span>{{ errorMessage }}</span>
     </div>
 
     <form @submit.prevent="submitTransaksi" class="space-y-6">
       <!-- 1. Pilih Pemasok & Pembayaran -->
-      <div class="bg-white rounded-2xl border border-emerald-100 p-5 sm:p-6 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4 animate-fade-in-up">
+      <div class="glass-surface rounded-2xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 animate-fade-in-up">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Pemasok / Penyetor *</label>
           <select 
             v-model="form.id_pemasok" 
             required
-            class="w-full px-3.5 py-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-400 transition"
+            class="glass-select w-full px-3.5 py-2.5 text-xs"
           >
             <option disabled value="">-- Pilih Pemasok Terdaftar --</option>
             <option v-for="p in pemasokList" :key="p.id_pemasok" :value="p.id_pemasok">
@@ -44,7 +44,7 @@
           <select 
             v-model="form.status_pembayaran" 
             required
-            class="w-full px-3.5 py-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-400 transition"
+            class="glass-select w-full px-3.5 py-2.5 text-xs"
           >
             <option value="Lunas">Lunas (Tunai Langsung Dibayar)</option>
             <option value="Sebagian">Sebagian</option>
@@ -54,7 +54,7 @@
       </div>
 
       <!-- 2. Pilih Cepat Banyak Barang Lintas Kategori -->
-      <div class="bg-white rounded-2xl border border-emerald-100 p-5 sm:p-6 shadow-sm space-y-4 animate-fade-in-up" style="animation-delay: 50ms;">
+      <div class="glass-surface rounded-2xl p-5 sm:p-6 space-y-4 animate-fade-in-up" style="animation-delay: 50ms;">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
@@ -72,7 +72,7 @@
               v-model="quickSearch" 
               type="text" 
               placeholder="Cari cepat barang..." 
-              class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              class="glass-input pl-8 pr-3 py-1.5 text-xs"
             />
           </div>
         </div>
@@ -84,8 +84,8 @@
             @click="selectedQuickCategory = 'Semua'"
             class="px-3 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer"
             :class="selectedQuickCategory === 'Semua' 
-              ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-xs' 
-              : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'"
+              ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-sm' 
+              : 'bg-white/50 text-emerald-800 border border-emerald-500/15 hover:bg-emerald-50/80'"
           >
             Semua Kategori
           </button>
@@ -96,8 +96,8 @@
             @click="selectedQuickCategory = kat"
             class="px-3 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer"
             :class="selectedQuickCategory === kat 
-              ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-xs' 
-              : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'"
+              ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-sm' 
+              : 'bg-white/50 text-slate-700 border border-emerald-500/15 hover:bg-emerald-50/80 hover:text-emerald-700'"
           >
             {{ kat }}
           </button>
@@ -112,8 +112,8 @@
             @click="quickAddBarang(b)"
             class="p-2.5 rounded-xl border text-left transition-all duration-150 flex items-center justify-between gap-2 cursor-pointer group"
             :class="isBarangInList(b.id_barang)
-              ? 'bg-emerald-50 border-emerald-400 shadow-xs'
-              : 'bg-slate-50/60 border-slate-200 hover:bg-white hover:border-emerald-300 hover:shadow-xs'"
+              ? 'bg-emerald-50 border-emerald-400 shadow-sm'
+              : 'bg-white/50 border-emerald-500/15 hover:bg-white/80 hover:border-emerald-400 hover:shadow-sm'"
           >
             <div class="min-w-0">
               <p class="text-xs font-bold text-slate-800 truncate group-hover:text-emerald-700">{{ b.nama_barang }}</p>
@@ -124,7 +124,7 @@
             </div>
             <div 
               class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition"
-              :class="isBarangInList(b.id_barang) ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white'"
+              :class="isBarangInList(b.id_barang) ? 'bg-emerald-600 text-white' : 'bg-white/80 border border-emerald-500/15 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white'"
             >
               <Check v-if="isBarangInList(b.id_barang)" class="w-3.5 h-3.5" />
               <Plus v-else class="w-3.5 h-3.5" />
@@ -134,20 +134,20 @@
       </div>
 
       <!-- 3. Daftar Barang Timbang (Multi-Item) -->
-      <div class="bg-white rounded-2xl border border-emerald-100 p-5 sm:p-6 shadow-sm space-y-4 animate-fade-in-up" style="animation-delay: 100ms;">
+      <div class="glass-surface rounded-2xl p-5 sm:p-6 space-y-4 animate-fade-in-up" style="animation-delay: 100ms;">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">
               Daftar Barang Timbang
             </h3>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+            <span class="glass-badge glass-badge-emerald text-[11px]">
               {{ activeItemCount }} Barang Dipilih
             </span>
           </div>
           <button 
             type="button" 
             @click="addItemRow"
-            class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 px-3 py-1.5 rounded-xl transition flex items-center gap-1 cursor-pointer"
+            class="glass-btn-ghost px-3 py-1.5 text-xs gap-1 cursor-pointer"
           >
             <Plus class="w-3.5 h-3.5" />
             Tambah Baris Manual
@@ -158,7 +158,7 @@
           <div 
             v-for="(row, idx) in form.items" 
             :key="idx"
-            class="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end hover:border-emerald-200 transition"
+            class="p-3.5 bg-white/50 rounded-xl border border-emerald-500/15 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end hover:border-emerald-400/40 transition"
           >
             <!-- Pilih Barang -->
             <div class="sm:col-span-5">
@@ -172,7 +172,7 @@
                 v-model="row.id_barang" 
                 @change="onBarangChange(idx)"
                 required
-                class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-400"
+                class="glass-select w-full px-3 py-2 text-xs"
               >
                 <option disabled value="">Pilih Jenis Barang...</option>
                 <optgroup v-for="kat in kategoriNames" :key="kat" :label="kat">
@@ -197,7 +197,7 @@
                 min="0.01" 
                 required
                 placeholder="cth: 15.5"
-                class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-400"
+                class="glass-select w-full px-3 py-2 text-xs"
               />
             </div>
 
@@ -208,7 +208,7 @@
                 v-model.number="row.harga_beli_satuan" 
                 type="number" 
                 min="0"
-                class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                class="glass-input px-3 py-2 text-xs font-mono"
               />
             </div>
 
@@ -218,7 +218,7 @@
                 type="button" 
                 @click="removeItemRow(idx)"
                 :disabled="form.items.length === 1"
-                class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg disabled:opacity-30 transition cursor-pointer"
+                class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg disabled:opacity-30 transition cursor-pointer"
                 title="Hapus baris"
               >
                 <Trash2 class="w-4 h-4" />
@@ -226,7 +226,7 @@
             </div>
 
             <!-- Subtotal Baris -->
-            <div class="sm:col-span-12 pt-1.5 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
+            <div class="sm:col-span-12 pt-1.5 border-t border-emerald-500/15 flex items-center justify-between text-[11px]">
               <span class="text-slate-400 font-mono">Subtotal Baris #{{ idx + 1 }}:</span>
               <span class="font-extrabold text-slate-800 font-mono">
                 Rp {{ Number((row.jumlah_berat || 0) * (row.harga_beli_satuan || 0)).toLocaleString('id-ID') }}
@@ -242,12 +242,12 @@
             v-model="form.catatan" 
             rows="2" 
             placeholder="Kondisi barang basah/kotor, potongan timbangan, dsb..."
-            class="w-full px-3.5 py-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-400"
+            class="glass-input px-3.5 py-2.5 text-xs"
           ></textarea>
         </div>
 
         <!-- Ringkasan Total Pembayaran -->
-        <div class="p-4 sm:p-5 bg-gradient-to-r from-emerald-50 to-teal-50/70 border border-emerald-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="glass-panel p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
               <span><strong>{{ activeItemCount }}</strong> jenis barang</span>
@@ -265,7 +265,7 @@
           <button 
             type="submit" 
             :disabled="submitting"
-            class="w-full sm:w-auto bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-bold text-xs px-6 py-3.5 rounded-xl transition shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            class="glass-btn-primary w-full sm:w-auto text-xs px-6 py-3.5 gap-2 cursor-pointer"
           >
             <Save class="w-4 h-4" />
             <span>{{ submitting ? 'Menyimpan...' : 'Simpan & Cetak Bukti Nota QR' }}</span>

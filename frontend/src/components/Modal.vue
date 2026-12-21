@@ -2,19 +2,22 @@
   <Teleport to="body">
     <div 
       v-if="isOpen" 
-      class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4"
+      class="fixed inset-0 z-50 overflow-y-auto bg-emerald-950/35 backdrop-blur-sm flex items-center justify-center p-4"
       @click.self="$emit('close')"
+      role="dialog"
+      aria-modal="true"
     >
       <div 
-        class="bg-white rounded-2xl shadow-2xl w-full border border-emerald-100 overflow-hidden transform transition-all animate-fade-in-up"
+        class="glass-panel rounded-2xl w-full overflow-hidden transform transition-all animate-fade-in-up"
         :class="maxWidthClass"
       >
         <!-- Modal Header -->
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-          <h3 class="text-base font-bold text-slate-800">{{ title }}</h3>
+        <div class="px-6 py-4 border-b border-emerald-500/15 bg-white/30 flex items-center justify-between">
+          <h3 class="text-base font-bold font-display text-emerald-950">{{ title }}</h3>
           <button 
             @click="$emit('close')" 
-            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+            class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-800 hover:bg-emerald-50/80 transition cursor-pointer"
+            aria-label="Tutup"
           >
             <X class="w-4 h-4" />
           </button>
@@ -26,7 +29,7 @@
         </div>
 
         <!-- Modal Footer -->
-        <div v-if="$slots.footer" class="px-6 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-end gap-2">
+        <div v-if="$slots.footer" class="px-6 py-3.5 bg-emerald-50/45 border-t border-emerald-500/15 flex items-center justify-end gap-2">
           <slot name="footer" />
         </div>
       </div>

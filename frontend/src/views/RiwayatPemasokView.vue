@@ -6,16 +6,16 @@
     </div>
 
     <!-- Alert / Pesan -->
-    <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-800 flex items-center gap-2">
-      <Info class="w-4 h-4 shrink-0 text-blue-500" />
+    <div class="p-3 bg-emerald-50/80 border border-emerald-200/70 rounded-xl text-xs text-emerald-800 flex items-center gap-2">
+      <Info class="w-4 h-4 shrink-0 text-emerald-600" />
       <span>Sistem ini menjamin transparansi data penimbangan Anda. Anda dapat memeriksa nota dan kode verifikasi QR setiap saat.</span>
     </div>
 
     <!-- Tabel Riwayat Transaksi Pemasok -->
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+    <div class="glass-surface rounded-2xl overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px]">
+        <table class="glass-table text-left text-xs">
+          <thead class="text-[10px]">
             <tr>
               <th class="py-3 px-4">No. Transaksi</th>
               <th class="py-3 px-4">Tanggal Penimbangan</th>
@@ -26,8 +26,8 @@
               <th class="py-3 px-4 text-center">Bukti Nota</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="t in list" :key="t.id_pembelian" class="hover:bg-slate-50">
+          <tbody>
+            <tr v-for="t in list" :key="t.id_pembelian" class="hover:bg-emerald-50/40">
               <td class="py-3 px-4 font-mono font-bold text-emerald-700">{{ t.nomor_transaksi }}</td>
               <td class="py-3 px-4 text-slate-600">{{ formatDateTime(t.tanggal_transaksi) }}</td>
               <td class="py-3 px-4 text-slate-700">{{ t.total_item }} jenis</td>
@@ -36,14 +36,14 @@
                 Rp {{ Number(t.total_pembelian).toLocaleString('id-ID') }}
               </td>
               <td class="py-3 px-4">
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                <span class="glass-badge glass-badge-emerald text-[10px]">
                   {{ t.status_pembayaran }}
                 </span>
               </td>
               <td class="py-3 px-4 text-center">
                 <button 
                   @click="openNota(t.id_pembelian)"
-                  class="inline-flex items-center gap-1 px-3 py-1 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 rounded font-semibold transition"
+                  class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-white/60 border border-emerald-500/15 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-semibold transition"
                 >
                   <Receipt class="w-3.5 h-3.5" />
                   Lihat Nota & QR
@@ -61,12 +61,12 @@
     <!-- Modal Nota Transaksi Pemasok -->
     <Modal :is-open="modalOpen" title="Bukti Transaksi Timbang Resmi" size="md" @close="modalOpen = false">
       <div v-if="selectedNota" class="space-y-4 text-xs text-slate-700 p-2">
-        <div class="border-b border-slate-200 pb-2 flex justify-between items-start">
+        <div class="border-b border-emerald-500/15 pb-2 flex justify-between items-start">
           <div>
             <h4 class="font-extrabold text-slate-900 text-sm">K.A.G GUDANG BARANG BEKAS</h4>
             <p class="text-[10px] text-slate-500">Padang, Sumatera Barat</p>
           </div>
-          <span class="font-mono font-bold text-xs bg-slate-100 px-2 py-0.5 rounded">
+          <span class="font-mono font-bold text-xs bg-white/60 px-2 py-0.5 rounded">
             {{ selectedNota.nomor_transaksi }}
           </span>
         </div>
@@ -76,9 +76,9 @@
           <p><span class="text-slate-400">Waktu Timbang:</span> {{ formatDateTime(selectedNota.tanggal_transaksi) }}</p>
         </div>
 
-        <div class="border border-slate-200 rounded overflow-hidden">
-          <table class="w-full text-xs">
-            <thead class="bg-slate-50 text-slate-500 font-semibold">
+        <div class="border border-emerald-500/15 rounded-xl overflow-hidden">
+          <table class="glass-table text-xs">
+            <thead class="text-[11px]">
               <tr>
                 <th class="p-2 text-left">Barang</th>
                 <th class="p-2 text-right">Berat (kg)</th>
@@ -86,7 +86,7 @@
                 <th class="p-2 text-right">Subtotal</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody>
               <tr v-for="it in selectedNota.items" :key="it.id_detail_pembelian">
                 <td class="p-2 font-medium">{{ it.nama_barang }}</td>
                 <td class="p-2 text-right font-mono">{{ it.jumlah_berat }}</td>
@@ -95,7 +95,7 @@
               </tr>
             </tbody>
             <tfoot>
-              <tr class="bg-emerald-50 text-emerald-900 font-bold border-t border-slate-200">
+              <tr class="bg-emerald-50/70 text-emerald-900 font-bold border-t border-emerald-500/15">
                 <td colspan="3" class="p-2 text-right">TOTAL DITERIMA:</td>
                 <td class="p-2 text-right font-mono text-sm">
                   Rp {{ Number(selectedNota.total_pembelian).toLocaleString('id-ID') }}
@@ -106,7 +106,7 @@
         </div>
 
         <div v-if="selectedNota.qr_code" class="text-center pt-2">
-          <img :src="selectedNota.qr_code" alt="QR Nota" class="w-24 h-24 mx-auto border border-slate-200 rounded p-1 bg-white" />
+          <img :src="selectedNota.qr_code" alt="QR Nota" class="w-24 h-24 mx-auto border border-emerald-500/15 rounded-lg p-1 bg-white/80" />
           <span class="block text-[10px] text-slate-400 font-mono mt-1">Kode QR Validasi Keaslian Transaksi</span>
         </div>
       </div>

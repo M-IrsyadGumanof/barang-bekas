@@ -123,7 +123,8 @@ async function initDatabase() {
         [21, katMap['Tembaga & Aluminium'], 'BRG-021', 'ACC', 'kg', 'Aluminium ACC bekas'],
         [22, katMap['Tembaga & Aluminium'], 'BRG-022', 'Periuk', 'kg', 'Periuk atau wadah aluminium bekas'],
         [23, katMap['Plastik'],             'BRG-023', 'Karah/Plastik', 'kg', 'Plastik karah campur / emberan'],
-        [24, katMap['Plastik'],             'BRG-024', 'Karah Hitam', 'kg', 'Plastik karah warna hitam']
+        [24, katMap['Plastik'],             'BRG-024', 'Karah Hitam', 'kg', 'Plastik karah warna hitam'],
+        [25, katMap['Tembaga & Aluminium'], 'BRG-025', 'Velg', 'kg', 'Velg aluminium / motor / mobil bekas']
       ];
 
       await connection.query(`
@@ -138,36 +139,38 @@ async function initDatabase() {
           status=VALUES(status)
       `, [barangList.map(([id, katId, kode, nama, satuan, deskripsi]) => [id, katId, kode, nama, satuan, deskripsi, 'Aktif'])]);
 
-      // 6. Insert Harga Master (Harga Beli sesuai daftar)
+      // 6. Insert Harga Master (Harga Beli & Harga Jual Pabrik)
       await connection.query(`
         INSERT INTO harga (id_harga, id_barang, harga_beli, harga_jual, tanggal_mulai_berlaku, status_harga) VALUES
-        (1,  1,  5300.00,   0.00, CURDATE(), 'Aktif'),
-        (2,  2,  3000.00,   0.00, CURDATE(), 'Aktif'),
-        (3,  3,  2000.00,   0.00, CURDATE(), 'Aktif'),
-        (4,  4,  2500.00,   0.00, CURDATE(), 'Aktif'),
-        (5,  5,  1000.00,   0.00, CURDATE(), 'Aktif'),
-        (6,  6,  1300.00,   0.00, CURDATE(), 'Aktif'),
-        (7,  7,  500.00,    0.00, CURDATE(), 'Aktif'),
-        (8,  8,  1400.00,   0.00, CURDATE(), 'Aktif'),
-        (9,  9,  1000.00,   0.00, CURDATE(), 'Aktif'),
-        (10, 10, 500.00,    0.00, CURDATE(), 'Aktif'),
-        (11, 11, 800.00,    0.00, CURDATE(), 'Aktif'),
-        (12, 12, 130000.00, 0.00, CURDATE(), 'Aktif'),
-        (13, 13, 105000.00, 0.00, CURDATE(), 'Aktif'),
-        (14, 14, 15000.00,  0.00, CURDATE(), 'Aktif'),
-        (15, 15, 14500.00,  0.00, CURDATE(), 'Aktif'),
-        (16, 16, 29000.00,  0.00, CURDATE(), 'Aktif'),
-        (17, 17, 28000.00,  0.00, CURDATE(), 'Aktif'),
-        (18, 18, 15000.00,  0.00, CURDATE(), 'Aktif'),
-        (19, 19, 11000.00,  0.00, CURDATE(), 'Aktif'),
-        (20, 20, 10000.00,  0.00, CURDATE(), 'Aktif'),
-        (21, 21, 20000.00,  0.00, CURDATE(), 'Aktif'),
-        (22, 22, 18000.00,  0.00, CURDATE(), 'Aktif'),
-        (23, 23, 1000.00,   0.00, CURDATE(), 'Aktif'),
-        (24, 24, 500.00,    0.00, CURDATE(), 'Aktif')
+        (1,  1,  5300.00,   5800.00,   CURDATE(), 'Aktif'),
+        (2,  2,  3000.00,   4200.00,   CURDATE(), 'Aktif'),
+        (3,  3,  2000.00,   4000.00,   CURDATE(), 'Aktif'),
+        (4,  4,  2500.00,   3200.00,   CURDATE(), 'Aktif'),
+        (5,  5,  1000.00,   1500.00,   CURDATE(), 'Aktif'),
+        (6,  6,  1300.00,   2200.00,   CURDATE(), 'Aktif'),
+        (7,  7,  500.00,    1000.00,   CURDATE(), 'Aktif'),
+        (8,  8,  1400.00,   1600.00,   CURDATE(), 'Aktif'),
+        (9,  9,  1000.00,   1400.00,   CURDATE(), 'Aktif'),
+        (10, 10, 500.00,    800.00,    CURDATE(), 'Aktif'),
+        (11, 11, 800.00,    1000.00,   CURDATE(), 'Aktif'),
+        (12, 12, 130000.00, 162000.00, CURDATE(), 'Aktif'),
+        (13, 13, 105000.00, 120000.00, CURDATE(), 'Aktif'),
+        (14, 14, 15000.00,  16900.00,  CURDATE(), 'Aktif'),
+        (15, 15, 14500.00,  16600.00,  CURDATE(), 'Aktif'),
+        (16, 16, 29000.00,  33000.00,  CURDATE(), 'Aktif'),
+        (17, 17, 28000.00,  32000.00,  CURDATE(), 'Aktif'),
+        (18, 18, 15000.00,  17500.00,  CURDATE(), 'Aktif'),
+        (19, 19, 11000.00,  16000.00,  CURDATE(), 'Aktif'),
+        (20, 20, 10000.00,  15000.00,  CURDATE(), 'Aktif'),
+        (21, 21, 20000.00,  29000.00,  CURDATE(), 'Aktif'),
+        (22, 22, 18000.00,  27000.00,  CURDATE(), 'Aktif'),
+        (23, 23, 1000.00,   1200.00,   CURDATE(), 'Aktif'),
+        (24, 24, 500.00,    700.00,    CURDATE(), 'Aktif'),
+        (25, 25, 0.00,      37000.00,  CURDATE(), 'Aktif')
         ON DUPLICATE KEY UPDATE
           id_barang=VALUES(id_barang),
           harga_beli=VALUES(harga_beli),
+          harga_jual=VALUES(harga_jual),
           status_harga=VALUES(status_harga)
       `);
 
@@ -179,7 +182,8 @@ async function initDatabase() {
         (9, 9, 0.00), (10, 10, 0.00), (11, 11, 0.00), (12, 12, 0.00),
         (13, 13, 0.00), (14, 14, 0.00), (15, 15, 0.00), (16, 16, 0.00),
         (17, 17, 0.00), (18, 18, 0.00), (19, 19, 0.00), (20, 20, 0.00),
-        (21, 21, 0.00), (22, 22, 0.00), (23, 23, 0.00), (24, 24, 0.00)
+        (21, 21, 0.00), (22, 22, 0.00), (23, 23, 0.00), (24, 24, 0.00),
+        (25, 25, 0.00)
       `);
 
       console.log('✅ Data seeder berhasil dimasukkan!');

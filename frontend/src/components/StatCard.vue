@@ -1,12 +1,12 @@
 <template>
-  <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-emerald-200 hover:-translate-y-0.5 transition-all duration-200 relative overflow-hidden group">
+  <div class="glass-surface rounded-2xl p-5 hover:bg-white/75 hover:shadow-lg hover:ring-1 hover:ring-emerald-200/80 hover:-translate-y-0.5 transition-all duration-200 relative overflow-hidden group">
     <!-- Top subtle accent -->
     <div class="absolute top-0 inset-x-0 h-1 opacity-85 group-hover:opacity-100 transition-opacity" :class="topBarClass"></div>
 
     <div class="flex items-start justify-between gap-3">
       <div>
         <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ title }}</span>
-        <div class="text-2xl sm:text-[26px] font-extrabold font-display text-slate-900 mt-1.5 tracking-tight font-mono">
+        <div class="text-2xl sm:text-[26px] font-extrabold font-display text-emerald-950 mt-1.5 tracking-tight font-mono">
           {{ value }}
         </div>
       </div>
@@ -19,7 +19,7 @@
       </div>
     </div>
 
-    <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+    <div class="mt-3 pt-2.5 border-t border-emerald-500/10 flex items-center justify-between gap-2">
       <p v-if="subtitle" class="text-[11px] text-slate-500 font-medium">{{ subtitle }}</p>
       <span 
         v-if="badge" 

@@ -1,9 +1,9 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-b from-emerald-50/50 via-white to-teal-50/40 text-slate-800 flex flex-col scroll-smooth">
+  <div class="min-h-screen bg-gradient-to-b from-emerald-50/40 via-white/30 to-teal-50/40 text-slate-800 flex flex-col scroll-smooth">
     <!-- ========================================== -->
     <!-- NAVBAR PUBLIK (Cerah & Sticky Glass)       -->
     <!-- ========================================== -->
-    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-emerald-100/80 shadow-sm shadow-emerald-950/5 transition-all duration-300">
+    <header class="sticky top-0 z-40 bg-white/55 backdrop-blur-xl backdrop-saturate-150 border-b border-white/70 shadow-[0_4px_24px_rgba(6,78,59,0.05)] transition-all duration-300">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <!-- Brand -->
         <a href="#beranda" class="flex items-center gap-2.5 group">
@@ -76,7 +76,7 @@
         leave-from-class="opacity-100 translate-y-0"
         leave-to-class="opacity-0 -translate-y-2"
       >
-        <div v-if="mobileMenuOpen" class="md:hidden bg-white border-b border-emerald-100 px-4 py-3 space-y-1 text-xs font-semibold text-slate-700">
+        <div v-if="mobileMenuOpen" class="md:hidden bg-white/85 backdrop-blur-xl border-b border-emerald-500/15 px-4 py-3 space-y-1 text-xs font-semibold text-slate-700">
           <a @click="mobileMenuOpen = false" href="#beranda" class="block px-3 py-2 rounded-lg hover:bg-emerald-50 hover:text-emerald-700">Beranda</a>
           <a @click="mobileMenuOpen = false" href="#tentang" class="block px-3 py-2 rounded-lg hover:bg-emerald-50 hover:text-emerald-700">Tentang Web</a>
           <a @click="mobileMenuOpen = false" href="#katalog" class="block px-3 py-2 rounded-lg hover:bg-emerald-50 hover:text-emerald-700">Katalog Harga</a>
@@ -93,8 +93,6 @@
     <!-- ========================================== -->
     <section 
       id="beranda" 
-      @mousemove="handle3DMouseMove" 
-      @mouseleave="reset3D"
       class="relative bg-gradient-to-br from-white via-emerald-50/70 to-teal-50/80 overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-24 border-b border-emerald-100/80"
     >
       <!-- Cerah Pastel Ambient Orbs (GPU-Accelerated) -->
@@ -108,7 +106,7 @@
           
           <!-- Left Hero Copy -->
           <div class="lg:col-span-6 space-y-6 animate-fade-in-up">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-emerald-700 border border-emerald-200 shadow-sm">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/70 backdrop-blur-md text-emerald-700 border border-emerald-200/70 shadow-sm">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
               <span>Portal Publik Interaktif &bull; Tanpa Login</span>
             </div>
@@ -134,7 +132,7 @@
               </a>
               <router-link 
                 to="/verifikasi" 
-                class="bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-xs sm:text-sm px-5 py-3.5 rounded-2xl shadow-sm transition-all hover:-translate-y-0.5 flex items-center gap-2"
+                class="glass-btn-ghost font-bold text-xs sm:text-sm px-5 py-3.5 rounded-2xl transition-all hover:-translate-y-0.5 gap-2"
               >
                 <QrCode class="w-4 h-4 text-emerald-600" />
                 <span>Cek Nota QR Code</span>
@@ -158,98 +156,26 @@
             </div>
           </div>
 
-          <!-- Right Hero: Interactive 3D Perspective Stage (Showcase Modul Sistem) -->
-          <div class="lg:col-span-6 perspective-stage flex items-center justify-center py-6">
-            <div 
-              class="scene-3d relative w-full max-w-md transition-transform duration-200 ease-out"
-              :style="stage3DStyle"
-            >
-              <!-- 3D Rotating Glass Cube Accent (Top-Left) -->
-              <div class="hidden sm:block absolute -top-8 -left-6 z-30 pointer-events-none" style="transform: translateZ(65px);">
-                <div class="cube-3d">
-                  <div class="cube-face front"><Recycle class="w-5 h-5 text-emerald-600" /></div>
-                  <div class="cube-face back"><Scale class="w-5 h-5 text-teal-600" /></div>
-                  <div class="cube-face right"><Boxes class="w-5 h-5 text-emerald-600" /></div>
-                  <div class="cube-face left"><QrCode class="w-5 h-5 text-teal-600" /></div>
-                  <div class="cube-face top"></div>
-                  <div class="cube-face bottom"></div>
-                </div>
-              </div>
-
-              <!-- Main 3D Elevated Glass Card -->
-              <div 
-                class="bg-white/90 backdrop-blur-xl rounded-3xl p-6 border border-white shadow-[0_30px_70px_-15px_rgba(16,185,129,0.22)] relative z-10"
-                style="transform: translateZ(20px);"
+          <!-- Right Hero: Logo Timbangan 3D Interaktif -->
+          <div class="lg:col-span-6 flex items-center justify-center py-6">
+            <div class="w-full flex items-center justify-center">
+              <div ref="logoStageRef" class="logo-stage cube-stage relative select-none touch-none"
+                :class="isDraggingLogo ? 'cursor-grabbing' : 'cursor-grab'"
+                @pointerdown="startLogoDrag"
+                @pointermove="onLogoDragMove"
+                @pointerup="endLogoDrag"
+                @pointercancel="endLogoDrag"
+                aria-label="Kubus timbangan 3D, seret untuk memutar"
               >
-                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                  <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                      <Layers class="w-5 h-5" />
-                    </div>
-                    <div>
-                      <span class="text-xs font-extrabold text-slate-800 block">Ekosistem Sistem K.A.G</span>
-                      <span class="text-[10px] text-emerald-600 font-semibold">Modul Terintegrasi Real-Time</span>
-                    </div>
+                <div class="animate-float-slow w-full h-full flex items-center justify-center">
+                  <div class="logo-body cube" :style="logoTransformStyle">
+                    <div class="cube-face cube-front"><Scale class="cube-icon" /></div>
+                    <div class="cube-face cube-back"><Scale class="cube-icon" /></div>
+                    <div class="cube-face cube-right"><Scale class="cube-icon" /></div>
+                    <div class="cube-face cube-left"><Scale class="cube-icon" /></div>
+                    <div class="cube-face cube-top"><Scale class="cube-icon" /></div>
+                    <div class="cube-face cube-bottom"><Scale class="cube-icon" /></div>
                   </div>
-                  <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    Siap Pakai
-                  </span>
-                </div>
-
-                <!-- System Capabilities List (Non-Price) -->
-                <div class="my-5 space-y-3">
-                  <div 
-                    v-for="mod in systemModules" 
-                    :key="mod.title" 
-                    class="p-2.5 rounded-xl bg-emerald-50/50 border border-emerald-100/80 flex items-center justify-between"
-                  >
-                    <div class="flex items-center gap-2.5">
-                      <div class="w-7 h-7 rounded-lg bg-white text-emerald-600 flex items-center justify-center shadow-sm">
-                        <component :is="mod.icon" class="w-3.5 h-3.5" />
-                      </div>
-                      <div>
-                        <span class="text-xs font-bold text-slate-800 block leading-tight">{{ mod.title }}</span>
-                        <span class="text-[10px] text-slate-500">{{ mod.desc }}</span>
-                      </div>
-                    </div>
-                    <CheckCircle2 class="w-4 h-4 text-emerald-500 shrink-0" />
-                  </div>
-                </div>
-
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                  <span>Arahkan kursor untuk efek 3D</span>
-                  <span class="font-semibold text-emerald-600 flex items-center gap-1">
-                    <Sparkles class="w-3.5 h-3.5" />
-                    Interaktif
-                  </span>
-                </div>
-              </div>
-
-              <!-- Floating 3D Layer 2: Nota QR Badge (Bottom-Left) -->
-              <div 
-                class="hidden sm:flex absolute -bottom-6 -left-6 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 border border-emerald-100 shadow-xl shadow-emerald-900/10 items-center gap-3 z-20 animate-float-slow"
-                style="transform: translateZ(55px);"
-              >
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-emerald-400 text-white flex items-center justify-center shadow-sm">
-                  <QrCode class="w-5 h-5" />
-                </div>
-                <div>
-                  <span class="text-[11px] font-extrabold text-slate-800 block">Bukti Nota QR</span>
-                  <span class="text-[10px] text-emerald-600 font-semibold">Terverifikasi Resmi</span>
-                </div>
-              </div>
-
-              <!-- Floating 3D Layer 3: Timbang Digital Badge (Top-Right) -->
-              <div 
-                class="hidden sm:flex absolute -top-5 -right-5 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 border border-amber-100 shadow-xl shadow-amber-900/10 items-center gap-2.5 z-20 animate-float-reverse"
-                style="transform: translateZ(75px);"
-              >
-                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-                  <Scale class="w-4 h-4" />
-                </div>
-                <div>
-                  <span class="text-[10px] text-slate-400 block font-semibold">Timbangan Digital</span>
-                  <span class="text-xs font-extrabold text-slate-800">Akurat &amp; Transparan</span>
                 </div>
               </div>
             </div>
@@ -275,11 +201,11 @@
 
       <!-- Interactive Pill Tab Switcher -->
       <div class="flex justify-center mb-8">
-        <div class="inline-flex flex-wrap justify-center gap-1.5 p-1.5 bg-emerald-50/90 rounded-2xl border border-emerald-200/70">
+        <div class="inline-flex flex-wrap justify-center gap-1.5 p-1.5 bg-white/50 backdrop-blur-md rounded-2xl border border-white/80">
           <button 
             @click="activeAboutTab = 'profil'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer"
-            :class="activeAboutTab === 'profil' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-emerald-700'"
+            :class="activeAboutTab === 'profil' ? 'bg-white/90 text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-emerald-700'"
           >
             <Info class="w-3.5 h-3.5" />
             Tentang Platform
@@ -287,7 +213,7 @@
           <button 
             @click="activeAboutTab = 'alur'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer"
-            :class="activeAboutTab === 'alur' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-emerald-700'"
+            :class="activeAboutTab === 'alur' ? 'bg-white/90 text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-emerald-700'"
           >
             <GitMerge class="w-3.5 h-3.5" />
             Alur Setor Barang
@@ -295,7 +221,7 @@
           <button 
             @click="activeAboutTab = 'keunggulan'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer"
-            :class="activeAboutTab === 'keunggulan' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-emerald-700'"
+            :class="activeAboutTab === 'keunggulan' ? 'bg-white/90 text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-emerald-700'"
           >
             <Sparkles class="w-3.5 h-3.5" />
             Keunggulan &amp; Peran
@@ -314,7 +240,7 @@
         leave-to-class="opacity-0 -translate-y-2"
       >
         <!-- Tab 1: Tentang Platform -->
-        <div v-if="activeAboutTab === 'profil'" key="profil" class="bg-white rounded-3xl border border-emerald-100 p-6 sm:p-8 shadow-lg shadow-emerald-950/5 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div v-if="activeAboutTab === 'profil'" key="profil" class="glass-surface rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div class="lg:col-span-7 space-y-4">
             <div class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60">
               <Building2 class="w-3.5 h-3.5" />
@@ -332,7 +258,7 @@
           </div>
 
           <div class="lg:col-span-5 grid grid-cols-1 gap-3">
-            <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100 flex items-start gap-3 hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+            <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100 flex items-start gap-3 hover:bg-white/70 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
               <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                 <Scale class="w-4 h-4" />
               </div>
@@ -341,7 +267,7 @@
                 <p class="text-xs text-slate-500 mt-0.5">Berat timbangan dikalikan harga master aktif secara otomatis tanpa salah hitung.</p>
               </div>
             </div>
-            <div class="p-4 rounded-2xl bg-teal-50/50 border border-teal-100 flex items-start gap-3 hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+            <div class="p-4 rounded-2xl bg-teal-50/50 border border-teal-100 flex items-start gap-3 hover:bg-white/70 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
               <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
                 <Boxes class="w-4 h-4" />
               </div>
@@ -350,7 +276,7 @@
                 <p class="text-xs text-slate-500 mt-0.5">Stok bertambah otomatis saat pembelian dan berkurang saat pengiriman ke pabrik.</p>
               </div>
             </div>
-            <div class="p-4 rounded-2xl bg-sky-50/50 border border-sky-100 flex items-start gap-3 hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+            <div class="p-4 rounded-2xl bg-sky-50/50 border border-sky-100 flex items-start gap-3 hover:bg-white/70 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
               <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
                 <TrendingUp class="w-4 h-4" />
               </div>
@@ -367,7 +293,7 @@
           <div 
             v-for="(step, idx) in flowSteps" 
             :key="idx"
-            class="card-3d bg-white rounded-2xl border border-emerald-100 p-5 shadow-sm hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-1.5 transition-all duration-300 relative overflow-hidden group"
+            class="card-3d glass-surface rounded-2xl p-5 hover:bg-white/75 hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-1.5 transition-all duration-300 relative overflow-hidden group"
           >
             <div class="flex items-center justify-between mb-4">
               <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-gradient-to-tr group-hover:from-emerald-500 group-hover:to-teal-400 group-hover:text-white transition-all duration-300">
@@ -384,7 +310,7 @@
 
         <!-- Tab 3: Keunggulan & Hak Akses Dua Peran -->
         <div v-else key="keunggulan" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div class="bg-white rounded-2xl border border-emerald-100 p-6 shadow-sm hover:shadow-lg hover:border-emerald-300 transition-all">
+          <div class="glass-surface rounded-2xl p-6 hover:bg-white/75 hover:shadow-lg transition-all">
             <div class="flex items-center gap-3 mb-4">
               <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
                 <ShieldCheck class="w-5 h-5" />
@@ -402,7 +328,7 @@
             </ul>
           </div>
 
-          <div class="bg-white rounded-2xl border border-teal-100 p-6 shadow-sm hover:shadow-lg hover:border-teal-300 transition-all">
+          <div class="glass-surface rounded-2xl p-6 hover:bg-white/75 hover:shadow-lg transition-all">
             <div class="flex items-center gap-3 mb-4">
               <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
                 <Users class="w-5 h-5" />
@@ -426,7 +352,7 @@
     <!-- ========================================== -->
     <!-- KATALOG HARGA PUBLIK (Dinamis dari DB)     -->
     <!-- ========================================== -->
-    <section id="katalog" class="py-14 bg-white border-y border-emerald-100">
+    <section id="katalog" class="py-14 bg-white/35 backdrop-blur-sm border-y border-white/60">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
@@ -446,7 +372,7 @@
               v-model="searchQuery" 
               type="text" 
               placeholder="Cari barang..."
-              class="w-full pl-10 pr-4 py-2.5 text-xs bg-emerald-50/40 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:bg-white transition"
+              class="glass-input pl-10 pr-4 py-2.5 text-xs"
             />
           </div>
         </div>
@@ -458,7 +384,7 @@
 
         <!-- Empty State saat harga belum dimasukkan -->
         <div v-else-if="prices.length === 0" class="text-center py-12 px-6 bg-gradient-to-br from-emerald-50/60 to-teal-50/40 rounded-3xl border border-dashed border-emerald-200">
-          <div class="w-14 h-14 rounded-2xl bg-white text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-sm border border-emerald-100">
+          <div class="w-14 h-14 rounded-2xl bg-white/70 text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-sm border border-white/80">
             <Tag class="w-6 h-6" />
           </div>
           <h3 class="text-base font-bold text-slate-800">Daftar Harga Belum Tersedia</h3>
@@ -467,7 +393,7 @@
           </p>
           <router-link 
             to="/login" 
-            class="inline-flex items-center gap-1.5 mt-4 text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-500 text-white px-4 py-2.5 rounded-xl shadow-md shadow-emerald-500/20 hover:-translate-y-0.5 transition-all"
+            class="glass-btn-primary gap-1.5 mt-4 text-xs px-4 py-2.5 hover:-translate-y-0.5 transition-all"
           >
             <LogIn class="w-3.5 h-3.5" />
             Masuk untuk Kelola Harga
@@ -484,7 +410,7 @@
               class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer"
               :class="selectedCategory === cat 
                 ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-sm shadow-emerald-500/25' 
-                : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'"
+                : 'bg-white/50 text-emerald-800 border border-emerald-500/15 hover:bg-emerald-50/80'"
             >
               {{ cat }}
             </button>
@@ -494,10 +420,10 @@
             <div 
               v-for="item in filteredPrices" 
               :key="item.id_barang"
-              class="card-3d bg-gradient-to-br from-white to-emerald-50/40 rounded-2xl border border-emerald-100 p-5 hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-1.5 hover:border-emerald-300 transition-all duration-300 flex flex-col justify-between group"
+              class="card-3d glass-surface rounded-2xl p-5 hover:bg-white/75 hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group"
             >
               <div>
-                <div v-if="item.gambar" class="mb-3.5 rounded-xl overflow-hidden border border-emerald-100 bg-white h-36">
+                <div v-if="item.gambar" class="mb-3.5 rounded-2xl overflow-hidden border border-white/70 bg-emerald-50/50 aspect-[4/3]">
                   <img 
                     :src="getImageUrl(item.gambar)" 
                     :alt="item.nama_barang" 
@@ -518,7 +444,7 @@
                 </p>
               </div>
 
-              <div class="mt-5 pt-3.5 border-t border-emerald-100 flex items-baseline justify-between">
+              <div class="mt-5 pt-3.5 border-t border-emerald-500/15 flex items-baseline justify-between">
                 <span class="text-[10px] text-slate-400 uppercase font-semibold">Harga Beli</span>
                 <div>
                   <span class="text-lg font-black text-emerald-600 font-mono">
@@ -538,7 +464,7 @@
     <!-- ========================================== -->
     <section id="kontak" class="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl border border-emerald-100 p-5 shadow-sm hover:shadow-md hover:border-emerald-300 transition-all flex items-start gap-3.5">
+        <div class="glass-surface rounded-2xl p-5 hover:bg-white/90 transition-all flex items-start gap-3.5">
           <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
             <MapPin class="w-5 h-5" />
           </div>
@@ -551,7 +477,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-emerald-100 p-5 shadow-sm hover:shadow-md hover:border-emerald-300 transition-all flex items-start gap-3.5">
+        <div class="glass-surface rounded-2xl p-5 hover:bg-white/90 transition-all flex items-start gap-3.5">
           <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
             <Clock class="w-5 h-5" />
           </div>
@@ -564,7 +490,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-emerald-100 p-5 shadow-sm hover:shadow-md hover:border-emerald-300 transition-all flex items-start gap-3.5">
+        <div class="glass-surface rounded-2xl p-5 hover:bg-white/90 transition-all flex items-start gap-3.5">
           <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
             <Phone class="w-5 h-5" />
           </div>
@@ -582,7 +508,7 @@
     <!-- ========================================== -->
     <!-- FOOTER CERAH                               -->
     <!-- ========================================== -->
-    <footer class="bg-white text-slate-500 py-8 border-t border-emerald-100 text-xs mt-auto">
+    <footer class="bg-white/45 backdrop-blur-xl text-slate-500 py-8 border-t border-white/70 text-xs mt-auto">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-2">
           <div class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
@@ -600,13 +526,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { transaksiService } from '@/services/transaksiService';
 import { getImageUrl } from '@/services/api';
 import { 
   Recycle, QrCode, LogIn, LayoutDashboard, Menu, X, Tag,
-  Layers, ShieldCheck, Info, GitMerge, Sparkles, Building2,
+  ShieldCheck, Info, GitMerge, Sparkles, Building2,
   Scale, Boxes, TrendingUp, Users, CheckCircle2, Search,
   MapPin, Clock, Phone, Receipt
 } from 'lucide-vue-next';
@@ -616,34 +542,95 @@ const mobileMenuOpen = ref(false);
 const activeAboutTab = ref('profil');
 
 // ==========================================
-// 3D Interactive Perspective State
+// Logo Timbangan 3D Interaktif (drag untuk memutar)
 // ==========================================
-const rotateX = ref(4);
-const rotateY = ref(-6);
+const logoRotX = ref(-18);
+const logoRotY = ref(-32);
+const isDraggingLogo = ref(false);
+const logoStageRef = ref(null);
 
-const stage3DStyle = computed(() => ({
-  transform: `rotateX(${rotateX.value}deg) rotateY(${rotateY.value}deg)`
+const logoTransformStyle = computed(() => ({
+  transform: `rotateX(${logoRotX.value}deg) rotateY(${logoRotY.value}deg)`
 }));
 
-const handle3DMouseMove = (e) => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  const x = (e.clientX - rect.left) / rect.width - 0.5;
-  const y = (e.clientY - rect.top) / rect.height - 0.5;
-  rotateX.value = Number((-y * 12).toFixed(2));
-  rotateY.value = Number((x * 14).toFixed(2));
+let logoDragging = false;
+let logoLastX = 0;
+let logoLastY = 0;
+let logoVelX = 0;
+let logoVelY = 0;
+let logoInertiaFrame = null;
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+const clampLogoRotX = (v) => Math.max(-70, Math.min(70, v));
+
+const stopLogoInertia = () => {
+  if (logoInertiaFrame) {
+    cancelAnimationFrame(logoInertiaFrame);
+    logoInertiaFrame = null;
+  }
 };
 
-const reset3D = () => {
-  rotateX.value = 4;
-  rotateY.value = -6;
+const startLogoInertia = () => {
+  if (prefersReducedMotion()) return;
+  const step = () => {
+    logoVelX *= 0.94;
+    logoVelY *= 0.94;
+    if (Math.abs(logoVelX) < 0.03 && Math.abs(logoVelY) < 0.03) {
+      logoInertiaFrame = null;
+      return;
+    }
+    logoRotY.value += logoVelX;
+    logoRotX.value = clampLogoRotX(logoRotX.value + logoVelY);
+    logoInertiaFrame = requestAnimationFrame(step);
+  };
+  logoInertiaFrame = requestAnimationFrame(step);
 };
 
-const systemModules = [
-  { icon: Scale, title: 'Pencatatan Timbang Masuk', desc: 'Input multi-item transaksi pembelian otomatis' },
-  { icon: Boxes, title: 'Manajemen Stok Gudang', desc: 'Pembaruan stok otomatis & cegah stok minus' },
-  { icon: QrCode, title: 'Nota Bukti QR Code', desc: 'Verifikasi keaslian transaksi secara instan' },
-  { icon: TrendingUp, title: 'Laporan & Keuntungan', desc: 'Rekap pembelian, penjualan, dan laba kotor' },
-];
+const startLogoDrag = (e) => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  stopLogoInertia();
+  logoDragging = true;
+  isDraggingLogo.value = true;
+  logoLastX = e.clientX;
+  logoLastY = e.clientY;
+  logoVelX = 0;
+  logoVelY = 0;
+  e.currentTarget.setPointerCapture?.(e.pointerId);
+};
+
+const onLogoDragMove = (e) => {
+  if (!logoDragging) return;
+  const dx = e.clientX - logoLastX;
+  const dy = e.clientY - logoLastY;
+  logoLastX = e.clientX;
+  logoLastY = e.clientY;
+  const deltaY = dx * 0.55;
+  const deltaX = -dy * 0.45;
+  logoRotY.value += deltaY;
+  logoRotX.value = clampLogoRotX(logoRotX.value + deltaX);
+  logoVelX = Math.max(-14, Math.min(14, deltaY * 0.45));
+  logoVelY = Math.max(-10, Math.min(10, deltaX * 0.45));
+};
+
+const endLogoDrag = (e) => {
+  if (!logoDragging) return;
+  logoDragging = false;
+  isDraggingLogo.value = false;
+  if (e?.pointerId !== undefined) {
+    e.currentTarget?.releasePointerCapture?.(e.pointerId);
+  }
+  if (prefersReducedMotion()) {
+    logoVelX = 0;
+    logoVelY = 0;
+    return;
+  }
+  startLogoInertia();
+};
+
+onBeforeUnmount(() => stopLogoInertia());
+
 
 const prices = ref([]);
 const loadingPrices = ref(true);
@@ -719,39 +706,73 @@ onMounted(() => {
   will-change: transform;
 }
 
-/* 3D Rotating Glass Cube (GPU-Accelerated) */
-.cube-3d {
-  width: 56px;
-  height: 56px;
+.logo-stage {
+  perspective: 1200px;
+}
+
+.logo-body {
   position: relative;
   transform-style: preserve-3d;
-  animation: rotateCube 14s linear infinite;
   will-change: transform;
+}
+
+.cube-stage {
+  --cube-size: 170px;
+  width: var(--cube-size);
+  height: var(--cube-size);
+  margin: 2rem auto;
+}
+
+@media (min-width: 640px) {
+  .cube-stage { --cube-size: 220px; }
+}
+
+@media (min-width: 1024px) {
+  .cube-stage { --cube-size: 270px; }
+}
+
+.cube {
+  width: var(--cube-size);
+  height: var(--cube-size);
 }
 
 .cube-face {
   position: absolute;
-  width: 56px;
-  height: 56px;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1.5px solid rgba(16, 185, 129, 0.45);
-  border-radius: 12px;
-  backdrop-filter: blur(8px);
+  inset: 0;
+  border-radius: 22px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.35), transparent 55%),
+    linear-gradient(135deg, rgba(52, 211, 153, 0.95), rgba(13, 148, 136, 0.95));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -6px 14px rgba(4, 120, 87, 0.45),
+    0 18px 40px -12px rgba(16, 185, 129, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.12);
+  backface-visibility: visible;
 }
 
-.cube-face.front  { transform: rotateY(0deg) translateZ(28px); }
-.cube-face.back   { transform: rotateY(180deg) translateZ(28px); }
-.cube-face.right  { transform: rotateY(90deg) translateZ(28px); }
-.cube-face.left   { transform: rotateY(-90deg) translateZ(28px); }
-.cube-face.top    { transform: rotateX(90deg) translateZ(28px); }
-.cube-face.bottom { transform: rotateX(-90deg) translateZ(28px); }
+.cube-icon {
+  width: 46%;
+  height: 46%;
+  color: #ffffff;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.28));
+}
 
-@keyframes rotateCube {
-  0%   { transform: rotateX(-15deg) rotateY(0deg); }
-  100% { transform: rotateX(-15deg) rotateY(360deg); }
+.cube-front  { transform: rotateY(0deg) translateZ(calc(var(--cube-size) / 2)); }
+.cube-back   { transform: rotateY(180deg) translateZ(calc(var(--cube-size) / 2)); }
+.cube-right  { transform: rotateY(90deg) translateZ(calc(var(--cube-size) / 2)); }
+.cube-left   { transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / 2)); }
+.cube-top    { transform: rotateX(90deg) translateZ(calc(var(--cube-size) / 2)); background: linear-gradient(160deg, rgba(110, 231, 183, 0.95), rgba(16, 185, 129, 0.95)); }
+.cube-bottom { transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / 2)); background: linear-gradient(160deg, rgba(13, 148, 136, 0.95), rgba(4, 120, 87, 0.95)); }
+.cube-left   { background: linear-gradient(155deg, rgba(52, 211, 153, 0.95), rgba(15, 118, 110, 0.95)); }
+.cube-right  { background: linear-gradient(155deg, rgba(16, 185, 129, 0.95), rgba(13, 148, 136, 0.95)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow {
+    animation: none;
+  }
 }
 </style>

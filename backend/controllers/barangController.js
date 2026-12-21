@@ -25,7 +25,13 @@ exports.getAll = async (req, res) => {
       FROM barang b
       JOIN kategori_barang kb ON b.id_kategori = kb.id_kategori
       LEFT JOIN stok s ON b.id_barang = s.id_barang
-      LEFT JOIN harga h ON b.id_barang = h.id_barang AND h.status_harga = 'Aktif'
+      LEFT JOIN harga h ON h.id_harga = (
+        SELECT h2.id_harga
+        FROM harga h2
+        WHERE h2.id_barang = b.id_barang AND h2.status_harga = 'Aktif'
+        ORDER BY h2.tanggal_mulai_berlaku DESC, h2.id_harga DESC
+        LIMIT 1
+      )
     `;
     const params = [];
     const conditions = [];

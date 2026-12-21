@@ -7,7 +7,7 @@
       </div>
       <button 
         @click="openCreateModal"
-        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition shadow-sm flex items-center gap-1.5 self-start"
+        class="glass-btn-primary text-xs px-4 py-2.5 self-start"
       >
         <FolderPlus class="w-4 h-4" />
         Tambah Kategori
@@ -15,7 +15,7 @@
     </div>
 
     <!-- Alert -->
-    <div v-if="alertMessage" class="p-3 rounded-lg text-xs" :class="alertSuccess ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200'">
+    <div v-if="alertMessage" class="p-3 rounded-lg text-xs" :class="alertSuccess ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'">
       {{ alertMessage }}
     </div>
 
@@ -24,14 +24,14 @@
       <div 
         v-for="item in kategoriList" 
         :key="item.id_kategori"
-        class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between"
+        class="glass-surface rounded-2xl p-4 flex flex-col justify-between hover:bg-white/90 transition"
       >
         <div>
           <div class="flex items-center justify-between">
             <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xs">
               {{ item.id_kategori }}
             </span>
-            <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">
+            <span class="glass-badge glass-badge-slate text-[10px] font-medium">
               {{ item.total_barang || 0 }} barang
             </span>
           </div>
@@ -39,17 +39,17 @@
           <p class="text-xs text-slate-500 mt-1 line-clamp-2">{{ item.deskripsi || 'Tidak ada deskripsi.' }}</p>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+        <div class="mt-4 pt-3 border-t border-emerald-500/10 flex items-center justify-end gap-2">
           <button 
             @click="openEditModal(item)" 
-            class="p-1 text-slate-400 hover:text-blue-600 rounded transition"
+            class="p-1 text-slate-400 hover:text-emerald-700 rounded transition"
             title="Ubah"
           >
             <Edit2 class="w-3.5 h-3.5" />
           </button>
           <button 
             @click="deleteItem(item.id_kategori)" 
-            class="p-1 text-slate-400 hover:text-red-600 rounded transition"
+            class="p-1 text-slate-400 hover:text-rose-600 rounded transition"
             title="Hapus"
           >
             <Trash2 class="w-3.5 h-3.5" />
@@ -73,7 +73,7 @@
             type="text" 
             required 
             placeholder="Contoh: Kertas & Karton"
-            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            class="glass-input px-3 py-2 text-xs"
           />
         </div>
 
@@ -83,7 +83,7 @@
             v-model="form.deskripsi" 
             rows="2" 
             placeholder="Deskripsi jenis barang dalam kategori ini..."
-            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            class="glass-input px-3 py-2 text-xs"
           ></textarea>
         </div>
 
@@ -91,13 +91,13 @@
           <button 
             type="button" 
             @click="modalOpen = false" 
-            class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium"
+            class="glass-btn-ghost px-3.5 py-2 text-xs"
           >
             Batal
           </button>
           <button 
             type="submit" 
-            class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition"
+            class="glass-btn-primary px-4 py-2 text-xs"
           >
             Simpan
           </button>

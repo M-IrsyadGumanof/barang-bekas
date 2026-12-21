@@ -1,5 +1,7 @@
 const { pool } = require('../config/db');
 
+const formatRupiahNotif = (val) => 'Rp ' + (Number(val) || 0).toLocaleString('id-ID');
+
 /**
  * Dashboard Pemilik/Pengepul (FR-05, FR-51)
  */
@@ -131,6 +133,145 @@ exports.getPemasokDashboard = async (req, res) => {
       LIMIT 10
     `, [idPemasok]);
 
+    // 5. Grafik Pendapatan Bulanan (6 bulan terakhir termasuk bulan berjalan)
+    const now = new Date();
+    const monthBuckets = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      monthBuckets.push({ key, label: d.toLocaleDateString('id-ID', { month: 'short' }) });
+    }
+    const startMonth = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+    const startDate = `${startMonth.getFullYear()}-${String(startMonth.getMonth() + 1).padStart(2, '0')}-01`;
+
+    const [pendapatanRows] = await pool.query(`
+      SELECT DATE_FORMAT(tanggal_transaksi, '%Y-%m') as bulan,
+             COALESCE(SUM(total_pembelian), 0) as total
+      FROM transaksi_pembelian
+      WHERE id_pemasok = ? AND status_transaksi = 'Selesai'
+        AND tanggal_transaksi >= ?
+      GROUP BY DATE_FORMAT(tanggal_transaksi, '%Y-%m')
+    `, [idPemasok, startDate]);
+
+    const pendapatanMap = {};
+    pendapatanRows.forEach(row => {
+      pendapatanMap[row.bulan] = parseFloat(row.total) || 0;
+    });
+    const pendapatanBulanan = monthBuckets.map(m => ({
+      key: m.key,
+      label: m.label,
+      total: pendapatanMap[m.key] || 0
+    }));
+
+    // 6. Statistik Jenis Barang yang disetor
+    const [statistikBarang] = await pool.query(`
+      SELECT b.id_barang, b.nama_barang, b.satuan, kb.nama_kategori,
+             COALESCE(SUM(dtp.jumlah_berat), 0) as total_berat,
+             COUNT(DISTINCT tp.id_pembelian) as total_transaksi,
+             COALESCE(SUM(dtp.subtotal), 0) as total_nilai
+      FROM detail_transaksi_pembelian dtp
+      JOIN transaksi_pembelian tp ON dtp.id_pembelian = tp.id_pembelian
+      JOIN barang b ON dtp.id_barang = b.id_barang
+      JOIN kategori_barang kb ON b.id_kategori = kb.id_kategori
+      WHERE tp.id_pemasok = ? AND tp.status_transaksi = 'Selesai'
+      GROUP BY b.id_barang, b.nama_barang, b.satuan, kb.nama_kategori
+      ORDER BY total_berat DESC
+      LIMIT 6
+    `, [idPemasok]);
+
+    const statistikBarangFormatted = statistikBarang.map(row => ({
+      ...row,
+      total_berat: parseFloat(row.total_berat),
+      total_nilai: parseFloat(row.total_nilai),
+      total_transaksi: Number(row.total_transaksi)
+    }));
+
+    // 7. Ringkasan Transaksi (status pembayaran & transaksi terakhir)
+    const [[statusCounts]] = await pool.query(`
+      SELECT
+        COUNT(*) as total_semua,
+        SUM(CASE WHEN status_transaksi = 'Dibatalkan' THEN 1 ELSE 0 END) as total_dibatalkan,
+        SUM(CASE WHEN status_transaksi = 'Selesai' AND status_pembayaran = 'Lunas' THEN 1 ELSE 0 END) as total_lunas,
+        SUM(CASE WHEN status_transaksi = 'Selesai' AND status_pembayaran = 'Sebagian' THEN 1 ELSE 0 END) as total_sebagian,
+        SUM(CASE WHEN status_transaksi = 'Selesai' AND status_pembayaran = 'Belum Lunas' THEN 1 ELSE 0 END) as total_belum_lunas
+      FROM transaksi_pembelian
+      WHERE id_pemasok = ?
+    `, [idPemasok]);
+
+    const totalTransaksiSelesai = Number(stats.total_transaksi) || 0;
+    const totalNilaiSelesai = parseFloat(stats.total_nilai_transaksi) || 0;
+    const ringkasan = {
+      total_semua: Number(statusCounts.total_semua) || 0,
+      total_lunas: Number(statusCounts.total_lunas) || 0,
+      total_sebagian: Number(statusCounts.total_sebagian) || 0,
+      total_belum_lunas: Number(statusCounts.total_belum_lunas) || 0,
+      total_dibatalkan: Number(statusCounts.total_dibatalkan) || 0,
+      rata_rata: totalTransaksiSelesai > 0 ? totalNilaiSelesai / totalTransaksiSelesai : 0,
+      transaksi_terakhir: transaksiTerbaru.length > 0 ? transaksiTerbaru[0] : null
+    };
+
+    // 8. Informasi dan Notifikasi (diturunkan dari transaksi terbaru)
+    const notifikasi = [];
+    const nowMs = Date.now();
+    const statusLabel = {
+      'Belum Lunas': 'belum lunas',
+      'Sebagian': 'dibayar sebagian'
+    };
+
+    transaksiTerbaru.forEach(t => {
+      const nominal = formatRupiahNotif(t.total_pembelian);
+      const tanggal = t.tanggal_transaksi;
+      const createdMs = new Date(tanggal).getTime();
+      const isRecent = !Number.isNaN(createdMs) && (nowMs - createdMs) <= 3 * 24 * 60 * 60 * 1000;
+
+      if (t.status_transaksi === 'Dibatalkan') {
+        notifikasi.push({
+          tipe: 'warning',
+          judul: 'Transaksi dibatalkan',
+          pesan: `Transaksi ${t.nomor_transaksi} senilai ${nominal} telah dibatalkan.`,
+          tanggal,
+          nomor_transaksi: t.nomor_transaksi,
+          id_pembelian: t.id_pembelian
+        });
+        return;
+      }
+
+      if (t.status_pembayaran === 'Belum Lunas' || t.status_pembayaran === 'Sebagian') {
+        notifikasi.push({
+          tipe: 'warning',
+          judul: t.status_pembayaran === 'Belum Lunas' ? 'Pembayaran belum lunas' : 'Pembayaran sebagian',
+          pesan: `Transaksi ${t.nomor_transaksi} senilai ${nominal} masih ${statusLabel[t.status_pembayaran]}.`,
+          tanggal,
+          nomor_transaksi: t.nomor_transaksi,
+          id_pembelian: t.id_pembelian
+        });
+        return;
+      }
+
+      if (isRecent) {
+        notifikasi.push({
+          tipe: 'info',
+          judul: 'Transaksi baru tercatat',
+          pesan: `Setoran ${t.nomor_transaksi} senilai ${nominal} telah dicatat.`,
+          tanggal,
+          nomor_transaksi: t.nomor_transaksi,
+          id_pembelian: t.id_pembelian
+        });
+        return;
+      }
+
+      notifikasi.push({
+        tipe: 'success',
+        judul: 'Pembayaran lunas diterima',
+        pesan: `Transaksi ${t.nomor_transaksi} senilai ${nominal} telah lunas.`,
+        tanggal,
+        nomor_transaksi: t.nomor_transaksi,
+        id_pembelian: t.id_pembelian
+      });
+    });
+
+    notifikasi.sort((a, b) => new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime());
+
     return res.json({
       success: true,
       data: {
@@ -138,7 +279,11 @@ exports.getPemasokDashboard = async (req, res) => {
         total_transaksi: stats.total_transaksi,
         total_nilai_transaksi: parseFloat(stats.total_nilai_transaksi),
         total_berat_kg: parseFloat(beratStats.total_berat_kg),
-        transaksi_terbaru: transaksiTerbaru
+        transaksi_terbaru: transaksiTerbaru,
+        pendapatan_bulanan: pendapatanBulanan,
+        statistik_barang: statistikBarangFormatted,
+        ringkasan,
+        notifikasi: notifikasi.slice(0, 6)
       }
     });
 

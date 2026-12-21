@@ -1,7 +1,7 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/50 flex flex-col justify-between">
+  <div class="min-h-screen bg-gradient-to-br from-emerald-50/60 via-white/25 to-teal-50/50 flex flex-col justify-between">
     <!-- Header -->
-    <header class="bg-white/90 backdrop-blur-md border-b border-emerald-100 py-3.5 px-4 sm:px-6 sticky top-0 z-20">
+    <header class="bg-white/55 backdrop-blur-xl backdrop-saturate-150 border-b border-white/70 py-3.5 px-4 sm:px-6 sticky top-0 z-20">
       <div class="max-w-4xl mx-auto flex items-center justify-between">
         <router-link to="/" class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 text-white flex items-center justify-center font-bold text-sm shadow-sm">
@@ -16,7 +16,7 @@
           <router-link 
             v-if="authStore.isAuthenticated" 
             to="/dashboard" 
-            class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl transition"
+            class="glass-btn-ghost text-xs px-3 py-1.5"
           >
             Dashboard Saya
           </router-link>
@@ -28,7 +28,7 @@
     </header>
 
     <main class="max-w-xl mx-auto p-4 sm:p-6 w-full flex-1 flex flex-col justify-center">
-      <div class="bg-white rounded-3xl shadow-lg shadow-emerald-950/5 border border-emerald-100 p-5 sm:p-8 space-y-5">
+      <div class="glass-surface rounded-3xl p-5 sm:p-8 space-y-5">
         <div class="text-center">
           <div class="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-teal-400 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-md shadow-emerald-500/20">
             <QrCode class="w-6 h-6" />
@@ -61,12 +61,12 @@
                 type="text" 
                 placeholder="No. Transaksi atau Token QR..."
                 required
-                class="flex-1 min-w-0 px-3.5 py-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-400"
+                class="glass-input flex-1 min-w-0 px-3.5 py-2.5 text-xs"
               />
               <button 
                 type="submit" 
                 :disabled="loading"
-                class="bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition flex items-center gap-1.5 disabled:opacity-60 cursor-pointer shadow-sm"
+                class="glass-btn-primary px-4 py-2.5 text-xs gap-1.5 cursor-pointer"
               >
                 <Search class="w-3.5 h-3.5" />
                 <span>Cek</span>
@@ -75,7 +75,7 @@
           </div>
 
           <!-- Area Kamera QR Scanner -->
-          <div v-if="scannerActive" class="rounded-2xl overflow-hidden border border-emerald-200 bg-slate-50 p-3 space-y-2">
+          <div v-if="scannerActive" class="rounded-2xl overflow-hidden border border-emerald-500/15 bg-white/50 p-3 space-y-2">
             <div id="qr-reader" class="w-full rounded-xl overflow-hidden"></div>
             <p class="text-[11px] text-center text-slate-500">
               Arahkan kamera ke QR Code yang tertera pada nota transaksi.
@@ -90,12 +90,12 @@
           Memeriksa keaslian transaksi...
         </div>
 
-        <div v-else-if="errorMsg" class="p-3.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-medium">
+        <div v-else-if="errorMsg" class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium">
           {{ errorMsg }}
         </div>
 
         <!-- Detail Hasil Verifikasi -->
-        <div v-if="transaksi" class="border border-emerald-200 bg-gradient-to-br from-emerald-50/60 to-white rounded-2xl p-5 space-y-4">
+        <div v-if="transaksi" class="border border-emerald-500/15 bg-white/45 backdrop-blur-sm rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-emerald-100">
             <div>
               <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full">
@@ -133,7 +133,7 @@
           <!-- Rincian Item -->
           <div>
             <span class="text-xs font-bold text-slate-700 block mb-2">Rincian Barang:</span>
-            <div class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 text-xs overflow-hidden">
+            <div class="bg-white/55 rounded-xl border border-emerald-500/15 divide-y divide-emerald-500/10 text-xs overflow-hidden">
               <div 
                 v-for="(item, idx) in transaksi.items" 
                 :key="idx" 
@@ -155,7 +155,7 @@
             </div>
           </div>
 
-          <div v-if="transaksi.catatan" class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-600">
+          <div v-if="transaksi.catatan" class="p-3 rounded-xl bg-white/50 border border-emerald-500/10 text-[11px] text-slate-600">
             <strong class="text-slate-700">Catatan:</strong> {{ transaksi.catatan }}
           </div>
 
@@ -171,7 +171,7 @@
             <router-link 
               v-if="authStore.isAuthenticated"
               :to="accountTargetRoute"
-              class="w-full sm:w-auto flex-1 text-center bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center justify-center gap-1.5"
+              class="glass-btn-primary w-full sm:w-auto flex-1 text-xs px-4 py-2.5 gap-1.5"
             >
               <LayoutDashboard class="w-3.5 h-3.5" />
               <span>{{ authStore.isPemasok ? 'Buka di Riwayat Akun Saya' : 'Lihat di Daftar Transaksi' }}</span>
@@ -180,7 +180,7 @@
             <router-link 
               v-else
               :to="{ path: '/login', query: { redirect: currentAccountRedirect } }"
-              class="w-full sm:w-auto flex-1 text-center bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5"
+              class="glass-btn-ghost w-full sm:w-auto flex-1 text-xs px-4 py-2.5 gap-1.5"
             >
               <LogIn class="w-3.5 h-3.5" />
               <span>Masuk ke Akun Saya</span>

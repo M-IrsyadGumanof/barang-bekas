@@ -7,7 +7,7 @@
       </div>
       <button 
         @click="openCreateModal"
-        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition shadow-sm flex items-center gap-1.5 self-start"
+        class="glass-btn-primary text-xs px-4 py-2.5 self-start"
       >
         <UserPlus class="w-4 h-4" />
         Tambah Pemasok Baru
@@ -15,7 +15,7 @@
     </div>
 
     <!-- Filter & Search -->
-    <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+    <div class="glass-surface p-3.5 rounded-2xl flex items-center justify-between gap-3">
       <div class="relative flex-1 max-w-sm">
         <Search class="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
         <input 
@@ -23,22 +23,22 @@
           @input="fetchData"
           type="text" 
           placeholder="Cari nama, kode (PMS-...), atau telepon..." 
-          class="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          class="glass-input pl-9 pr-3 py-1.5 text-xs"
         />
       </div>
       <span class="text-xs text-slate-400 font-medium">Total: {{ pemasokList.length }} Pemasok</span>
     </div>
 
     <!-- Alert Sukses / Error -->
-    <div v-if="alertMessage" class="p-3 rounded-lg text-xs" :class="alertSuccess ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200'">
+    <div v-if="alertMessage" class="p-3 rounded-lg text-xs" :class="alertSuccess ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'">
       {{ alertMessage }}
     </div>
 
     <!-- Tabel Data Pemasok -->
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+    <div class="glass-surface rounded-2xl overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px]">
+        <table class="glass-table text-left text-xs">
+          <thead class="text-[10px]">
             <tr>
               <th class="py-3 px-4">Kode</th>
               <th class="py-3 px-4">Nama Pemasok</th>
@@ -48,14 +48,14 @@
               <th class="py-3 px-4 text-center">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="item in pemasokList" :key="item.id_pemasok" class="hover:bg-slate-50">
+          <tbody>
+            <tr v-for="item in pemasokList" :key="item.id_pemasok" class="hover:bg-emerald-50/40">
               <td class="py-3 px-4 font-mono font-medium text-emerald-700">{{ item.kode_pemasok }}</td>
               <td class="py-3 px-4 font-semibold text-slate-800">{{ item.nama_pemasok }}</td>
               <td class="py-3 px-4 text-slate-600">{{ item.nomor_telepon }}</td>
               <td class="py-3 px-4 text-slate-500 max-w-xs truncate">{{ item.alamat || '-' }}</td>
               <td class="py-3 px-4">
-                <span v-if="item.username" class="inline-flex items-center gap-1 text-[11px] text-slate-700 bg-slate-100 px-2 py-0.5 rounded font-mono">
+                <span v-if="item.username" class="glass-badge glass-badge-slate text-[11px] font-mono">
                   <User class="w-3 h-3 text-slate-400" />
                   {{ item.username }}
                 </span>
@@ -65,14 +65,14 @@
                 <div class="flex items-center justify-center gap-2">
                   <button 
                     @click="openEditModal(item)" 
-                    class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded transition"
+                    class="p-1.5 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded transition"
                     title="Ubah"
                   >
                     <Edit2 class="w-3.5 h-3.5" />
                   </button>
                   <button 
                     @click="deleteItem(item.id_pemasok)" 
-                    class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded transition"
+                    class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded transition"
                     title="Hapus"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
@@ -103,7 +103,7 @@
             type="text" 
             required 
             placeholder="Contoh: Andi Pratama"
-            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            class="glass-input px-3 py-2 text-xs"
           />
         </div>
 
@@ -114,7 +114,7 @@
             type="text" 
             required 
             placeholder="Contoh: 081234567890"
-            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            class="glass-input px-3 py-2 text-xs"
           />
         </div>
 
@@ -124,25 +124,25 @@
             v-model="form.alamat" 
             rows="2" 
             placeholder="Alamat tempat tinggal / lapak kecil pemasok"
-            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            class="glass-input px-3 py-2 text-xs"
           ></textarea>
         </div>
 
         <!-- Akun Login (Hanya saat tambah baru) -->
-        <div v-if="!isEdit" class="pt-2 border-t border-slate-100">
+        <div v-if="!isEdit" class="pt-2 border-t border-emerald-500/10">
           <div class="flex items-center justify-between mb-2">
             <span class="font-bold text-slate-800">Buat Akun Login Pemasok?</span>
             <input type="checkbox" v-model="createAccount" class="rounded text-emerald-600 focus:ring-emerald-500" />
           </div>
 
-          <div v-if="createAccount" class="space-y-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200">
+          <div v-if="createAccount" class="space-y-2.5 bg-white/50 p-3 rounded-lg border border-emerald-500/15">
             <div>
               <label class="block font-medium text-slate-600 mb-0.5">Username Login</label>
               <input 
                 v-model="form.username" 
                 type="text" 
                 placeholder="cth: andi_pemasok"
-                class="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white"
+                class="glass-input px-2.5 py-1.5 text-[11px]"
               />
             </div>
             <div>
@@ -151,7 +151,7 @@
                 v-model="form.email" 
                 type="email" 
                 placeholder="andi@gmail.com"
-                class="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white"
+                class="glass-input px-2.5 py-1.5 text-[11px]"
               />
             </div>
             <div>
@@ -160,7 +160,7 @@
                 v-model="form.password" 
                 type="password" 
                 placeholder="Minimal 6 karakter"
-                class="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white"
+                class="glass-input px-2.5 py-1.5 text-[11px]"
               />
             </div>
           </div>
@@ -170,13 +170,13 @@
           <button 
             type="button" 
             @click="modalOpen = false" 
-            class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium"
+            class="glass-btn-ghost px-3.5 py-2 text-xs"
           >
             Batal
           </button>
           <button 
             type="submit" 
-            class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition"
+            class="glass-btn-primary px-4 py-2 text-xs"
           >
             {{ isEdit ? 'Simpan Perubahan' : 'Tambah Pemasok' }}
           </button>

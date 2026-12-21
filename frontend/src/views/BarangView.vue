@@ -10,7 +10,7 @@
       </div>
       <button 
         @click="openCreateModal"
-        class="bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all duration-200 shadow-md shadow-emerald-500/20 hover:-translate-y-0.5 flex items-center gap-2 self-start cursor-pointer"
+        class="glass-btn-primary text-xs px-4 py-2.5 self-start cursor-pointer"
       >
         <PackagePlus class="w-4 h-4" />
         Tambah Barang Baru
@@ -18,7 +18,7 @@
     </div>
 
     <!-- Filter & Search -->
-    <div class="bg-white p-4 rounded-2xl border border-emerald-100 shadow-sm flex flex-wrap items-center justify-between gap-3 animate-fade-in-up" style="animation-delay: 50ms;">
+    <div class="glass-surface p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 animate-fade-in-up" style="animation-delay: 50ms;">
       <div class="flex flex-wrap items-center gap-3 flex-1">
         <div class="relative min-w-[220px] max-w-sm flex-1">
           <Search class="w-4 h-4 absolute left-3.5 top-2.5 text-slate-400" />
@@ -27,14 +27,14 @@
             @input="fetchData"
             type="text" 
             placeholder="Cari nama barang atau kode..." 
-            class="w-full pl-10 pr-3.5 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-400 transition"
+            class="glass-input pl-10 pr-3.5 py-2 text-xs"
           />
         </div>
 
         <select 
           v-model="selectedKategori" 
           @change="fetchData"
-          class="text-xs border border-slate-200 rounded-xl px-3.5 py-2 bg-slate-50/50 text-slate-700 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-400 transition cursor-pointer"
+          class="glass-select text-xs px-3.5 py-2 font-medium cursor-pointer"
         >
           <option value="">Semua Kategori</option>
           <option v-for="kat in kategoriOptions" :key="kat.id_kategori" :value="kat.id_kategori">
@@ -43,7 +43,7 @@
         </select>
       </div>
 
-      <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-full">
+      <span class="glass-badge glass-badge-emerald text-xs px-3 py-1.5">
         Total: {{ barangList.length }} Barang
       </span>
     </div>
@@ -57,18 +57,18 @@
       leave-from-class="opacity-100 translate-y-0"
       leave-to-class="opacity-0 -translate-y-2"
     >
-      <div v-if="alertMessage" class="p-3.5 rounded-xl text-xs font-medium flex items-center gap-2 border" :class="alertSuccess ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-800 border-red-200'">
+      <div v-if="alertMessage" class="p-3.5 rounded-xl text-xs font-medium flex items-center gap-2 border" :class="alertSuccess ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-800 border-rose-200'">
         <CheckCircle2 v-if="alertSuccess" class="w-4 h-4 text-emerald-600 shrink-0" />
-        <AlertCircle v-else class="w-4 h-4 text-red-600 shrink-0" />
+        <AlertCircle v-else class="w-4 h-4 text-rose-600 shrink-0" />
         <span>{{ alertMessage }}</span>
       </div>
     </transition>
 
     <!-- Tabel Data Barang -->
-    <div class="bg-white rounded-2xl border border-emerald-100 overflow-hidden shadow-sm animate-fade-in-up" style="animation-delay: 100ms;">
+    <div class="glass-surface rounded-2xl overflow-hidden animate-fade-in-up" style="animation-delay: 100ms;">
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-gradient-to-r from-emerald-50/80 to-teal-50/50 border-b border-emerald-100 text-slate-600 font-bold uppercase text-[10px] tracking-wider">
+        <table class="glass-table text-left text-xs">
+          <thead class="text-[10px]">
             <tr>
               <th class="py-3.5 px-4">Foto</th>
               <th class="py-3.5 px-4">Kode</th>
@@ -81,10 +81,10 @@
               <th class="py-3.5 px-4 text-center">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody>
             <tr v-for="item in barangList" :key="item.id_barang" class="hover:bg-emerald-50/30 transition-colors">
               <td class="py-3 px-4">
-                <div class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center shrink-0">
+                <div class="w-11 h-11 rounded-xl border border-emerald-500/15 bg-white/60 overflow-hidden flex items-center justify-center shrink-0">
                   <img 
                     v-if="item.gambar" 
                     :src="getImageUrl(item.gambar)" 
@@ -100,7 +100,7 @@
                 <p v-if="item.deskripsi" class="text-[11px] text-slate-400 line-clamp-1 max-w-[220px]">{{ item.deskripsi }}</p>
               </td>
               <td class="py-3 px-4">
-                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                <span class="glass-badge glass-badge-slate text-[11px] font-semibold">
                   {{ item.nama_kategori }}
                 </span>
               </td>
@@ -118,8 +118,8 @@
               </td>
               <td class="py-3 px-4">
                 <span 
-                  class="text-[10px] font-bold px-2.5 py-1 rounded-full"
-                  :class="item.status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'"
+                  class="glass-badge text-[10px]"
+                  :class="item.status === 'Aktif' ? 'glass-badge-emerald' : 'glass-badge-slate'"
                 >
                   {{ item.status }}
                 </span>
@@ -135,7 +135,7 @@
                   </button>
                   <button 
                     @click="confirmDelete(item)" 
-                    class="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                    class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
                     title="Hapus"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
@@ -165,7 +165,7 @@
         <div>
           <label class="block font-bold text-slate-700 mb-1.5">Foto Barang (Opsional)</label>
           <div class="flex items-center gap-4 p-3 rounded-xl border border-dashed border-emerald-200 bg-emerald-50/30">
-            <div class="w-20 h-20 rounded-xl border border-slate-200 bg-white overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+            <div class="w-20 h-20 rounded-xl border border-emerald-500/15 bg-white/70 overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
               <img 
                 v-if="imagePreview" 
                 :src="imagePreview" 
@@ -177,7 +177,7 @@
 
             <div class="flex-1 space-y-2">
               <div class="flex flex-wrap items-center gap-2">
-                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-700 font-semibold hover:bg-emerald-50 transition cursor-pointer shadow-xs">
+                <label class="glass-btn-ghost px-3 py-1.5 text-xs cursor-pointer shadow-sm">
                   <Upload class="w-3.5 h-3.5" />
                   <span>{{ imagePreview ? 'Ganti Foto' : 'Pilih Foto' }}</span>
                   <input 
@@ -193,7 +193,7 @@
                   v-if="imagePreview" 
                   type="button" 
                   @click="clearImage"
-                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-red-600 hover:bg-red-50 font-semibold transition cursor-pointer"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 font-semibold transition cursor-pointer"
                 >
                   <X class="w-3.5 h-3.5" />
                   Hapus Foto
@@ -213,7 +213,7 @@
             type="text" 
             required 
             placeholder="Contoh: Kardus"
-            class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-400"
+            class="glass-input px-3.5 py-2 text-xs"
           />
         </div>
 
@@ -223,7 +223,7 @@
             <select 
               v-model="form.id_kategori" 
               required 
-              class="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-400"
+              class="glass-select w-full px-3.5 py-2 text-xs"
             >
               <option disabled value="">Pilih Kategori</option>
               <option v-for="kat in kategoriOptions" :key="kat.id_kategori" :value="kat.id_kategori">
@@ -239,13 +239,13 @@
               type="text" 
               required 
               placeholder="kg"
-              class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-400"
+              class="glass-input px-3.5 py-2 text-xs"
             />
           </div>
         </div>
 
         <!-- Harga Master Awal (Hanya saat tambah baru) -->
-        <div v-if="!isEdit" class="grid grid-cols-2 gap-3 p-3.5 bg-emerald-50/60 rounded-xl border border-emerald-100">
+        <div v-if="!isEdit" class="grid grid-cols-2 gap-3 p-3.5 bg-white/50 rounded-xl border border-emerald-500/15">
           <div>
             <label class="block font-bold text-slate-700 mb-1">Harga Beli Awal (Rp)</label>
             <input 
@@ -253,7 +253,7 @@
               type="number" 
               min="0"
               placeholder="cth: 2000"
-              class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white text-xs"
+              class="glass-input px-3 py-2 text-xs"
             />
           </div>
           <div>
@@ -263,7 +263,7 @@
               type="number" 
               min="0"
               placeholder="cth: 2800"
-              class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white text-xs"
+              class="glass-input px-3 py-2 text-xs"
             />
           </div>
         </div>
@@ -274,30 +274,30 @@
             v-model="form.deskripsi" 
             rows="2" 
             placeholder="Kardus tebal bebas air, botol bersih tanpa tutup, dsb..."
-            class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-400"
+            class="glass-input px-3.5 py-2 text-xs"
           ></textarea>
         </div>
 
         <div v-if="isEdit">
           <label class="block font-bold text-slate-700 mb-1">Status Barang</label>
-          <select v-model="form.status" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+          <select v-model="form.status" class="glass-select w-full px-3.5 py-2 text-xs">
             <option value="Aktif">Aktif (Dapat ditransaksikan)</option>
             <option value="Nonaktif">Nonaktif</option>
           </select>
         </div>
 
-        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+        <div class="flex justify-end gap-2 pt-3 border-t border-emerald-500/10">
           <button 
             type="button" 
             @click="modalOpen = false" 
-            class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold transition cursor-pointer"
+            class="glass-btn-ghost px-4 py-2 text-xs cursor-pointer"
           >
             Batal
           </button>
           <button 
             type="submit" 
             :disabled="saving"
-            class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-bold transition shadow-sm disabled:opacity-60 cursor-pointer"
+            class="glass-btn-primary px-5 py-2 text-xs cursor-pointer"
           >
             {{ saving ? 'Menyimpan...' : (isEdit ? 'Simpan Perubahan' : 'Tambah Barang') }}
           </button>
@@ -320,14 +320,14 @@
           <button 
             type="button" 
             @click="deleteModalOpen = false" 
-            class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold cursor-pointer"
+            class="glass-btn-ghost px-4 py-2 text-xs cursor-pointer"
           >
             Batal
           </button>
           <button 
             type="button" 
             @click="executeDelete" 
-            class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition cursor-pointer"
+            class="glass-btn-danger px-4 py-2 text-xs cursor-pointer"
           >
             Ya, Hapus
           </button>

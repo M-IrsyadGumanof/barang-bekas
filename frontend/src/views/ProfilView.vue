@@ -1,12 +1,12 @@
 <template>
   <div class="max-w-2xl mx-auto space-y-6">
     <div>
-      <h2 class="text-xl font-bold text-slate-900">Profil Pengguna</h2>
+      <h2 class="text-xl font-bold text-emerald-950">Profil Pengguna</h2>
       <p class="text-xs text-slate-500">Informasi akun dan hak akses sistem</p>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4 text-xs">
-      <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
+    <div class="glass-surface rounded-2xl p-6 space-y-4 text-xs">
+      <div class="flex items-center gap-4 pb-4 border-b border-emerald-500/10">
         <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xl">
           {{ authStore.currentUser?.username?.charAt(0).toUpperCase() }}
         </div>

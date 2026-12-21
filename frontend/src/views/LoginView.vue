@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-slate-950 flex items-stretch justify-center relative overflow-hidden select-none">
+  <div class="min-h-screen bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 flex items-stretch justify-center relative overflow-hidden select-none">
     <!-- Ambient Animated Glow in Background (GPU-accelerated) -->
     <div class="absolute -top-40 -left-40 w-[550px] h-[550px] bg-emerald-500/15 rounded-full blur-[120px] pointer-events-none animate-float-slow"></div>
     <div class="absolute -bottom-40 -right-40 w-[550px] h-[550px] bg-teal-500/15 rounded-full blur-[120px] pointer-events-none animate-float-reverse"></div>
@@ -7,12 +7,12 @@
 
     <!-- Main Container: Split-Screen on Desktop, Focused Card on Mobile -->
     <div class="w-full max-w-6xl my-auto p-4 sm:p-6 lg:p-8 relative z-10">
-      <div class="grid grid-cols-1 lg:grid-cols-12 bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl shadow-emerald-950/30 border border-slate-200/80 overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 glass-panel rounded-3xl shadow-2xl shadow-emerald-950/30 overflow-hidden">
         
         <!-- ========================================== -->
         <!-- SISI KIRI: Branding & Showcase (Visual Hero) -->
         <!-- ========================================== -->
-        <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
+        <div class="lg:col-span-5 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden border-b lg:border-b-0 lg:border-r border-white/10">
           <!-- Background Pattern Accents -->
           <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
           <div class="absolute -right-20 -bottom-20 w-64 h-64 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none"></div>
@@ -96,7 +96,7 @@
             
             <!-- Heading Form -->
             <div class="mb-6">
-              <h2 class="text-2xl font-black text-slate-900 tracking-tight">
+              <h2 class="text-2xl font-black text-emerald-950 tracking-tight">
                 Selamat Datang Kembali
               </h2>
               <p class="text-xs sm:text-sm text-slate-500 mt-1">
@@ -105,13 +105,13 @@
             </div>
 
             <!-- Segmented Role Tab Switcher (Modern Pill Switcher) -->
-            <div class="mb-6 p-1 bg-slate-100 rounded-2xl flex items-center gap-1 border border-slate-200/80">
+            <div class="mb-6 p-1 bg-emerald-50/70 rounded-2xl flex items-center gap-1 border border-emerald-500/15">
               <button 
                 type="button" 
                 @click="switchRole('Pemilik/Pengepul')"
                 class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
                 :class="selectedRole === 'Pemilik/Pengepul' 
-                  ? 'bg-white text-emerald-700 shadow-sm shadow-slate-200' 
+                  ? 'bg-white/90 text-emerald-700 shadow-sm shadow-emerald-900/10' 
                   : 'text-slate-500 hover:text-slate-800'"
               >
                 <Shield class="w-3.5 h-3.5" :class="selectedRole === 'Pemilik/Pengepul' ? 'text-emerald-600' : 'text-slate-400'" />
@@ -123,7 +123,7 @@
                 @click="switchRole('Pemasok')"
                 class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
                 :class="selectedRole === 'Pemasok' 
-                  ? 'bg-white text-emerald-700 shadow-sm shadow-slate-200' 
+                  ? 'bg-white/90 text-emerald-700 shadow-sm shadow-emerald-900/10' 
                   : 'text-slate-500 hover:text-slate-800'"
               >
                 <Users class="w-3.5 h-3.5" :class="selectedRole === 'Pemasok' ? 'text-emerald-600' : 'text-slate-400'" />
@@ -172,7 +172,7 @@
                     required 
                     autocomplete="username"
                     placeholder="Masukkan username atau email"
-                    class="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm bg-slate-50/70 hover:bg-slate-50 border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 focus:bg-white transition-all duration-200"
+                    class="glass-input pl-10 pr-3.5 py-2.5 text-xs sm:text-sm"
                   />
                 </div>
               </div>
@@ -195,7 +195,7 @@
                     required 
                     autocomplete="current-password"
                     placeholder="Masukkan password Anda"
-                    class="w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm bg-slate-50/70 hover:bg-slate-50 border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 focus:bg-white transition-all duration-200"
+                    class="glass-input pl-10 pr-10 py-2.5 text-xs sm:text-sm"
                   />
                   <button 
                     type="button" 
@@ -214,7 +214,7 @@
               <button 
                 type="submit" 
                 :disabled="loading"
-                class="w-full btn-shimmer bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition-all duration-200 shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer mt-2"
+                class="glass-btn-primary w-full btn-shimmer py-3 px-4 text-xs sm:text-sm mt-2 cursor-pointer"
               >
                 <Loader2 v-if="loading" class="w-4 h-4 animate-spin text-white" />
                 <LogIn v-else class="w-4 h-4" />
@@ -223,7 +223,7 @@
             </form>
 
             <!-- Demo Quick-Fill Chips (Sangat praktis untuk presentasi/dosen) -->
-            <div class="mt-6 pt-5 border-t border-slate-100">
+            <div class="mt-6 pt-5 border-t border-emerald-500/10">
               <div class="flex items-center justify-between mb-2.5">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Uji Coba Cepat (Akun Demo):
@@ -237,7 +237,7 @@
                 <button 
                   type="button" 
                   @click="fillDemo('admin', 'admin123', 'Pemilik/Pengepul')"
-                  class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left transition-all duration-150 group cursor-pointer"
+                  class="p-2.5 rounded-xl border border-emerald-500/15 bg-white/45 hover:border-emerald-400/60 hover:bg-emerald-50/70 text-left transition-all duration-150 group cursor-pointer"
                 >
                   <div class="font-bold text-slate-800 text-[11px] flex items-center gap-1.5">
                     <ShieldCheck class="w-3.5 h-3.5 text-emerald-600 group-hover:scale-110 transition-transform" />
@@ -249,7 +249,7 @@
                 <button 
                   type="button" 
                   @click="fillDemo('andi_pemasok', 'pemasok123', 'Pemasok')"
-                  class="p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 text-left transition-all duration-150 group cursor-pointer"
+                  class="p-2.5 rounded-xl border border-emerald-500/15 bg-white/45 hover:border-teal-400/60 hover:bg-teal-50/70 text-left transition-all duration-150 group cursor-pointer"
                 >
                   <div class="font-bold text-slate-800 text-[11px] flex items-center gap-1.5">
                     <Users class="w-3.5 h-3.5 text-teal-600 group-hover:scale-110 transition-transform" />

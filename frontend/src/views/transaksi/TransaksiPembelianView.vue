@@ -7,7 +7,7 @@
       </div>
       <router-link 
         to="/pembelian/buat" 
-        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition shadow-sm flex items-center gap-1.5 self-start"
+        class="glass-btn-primary text-xs px-4 py-2.5 self-start"
       >
         <PlusCircle class="w-4 h-4" />
         Catat Timbang Baru
@@ -15,19 +15,19 @@
     </div>
 
     <!-- Filter Bar -->
-    <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+    <div class="glass-surface p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
       <div class="flex flex-wrap items-center gap-2 flex-1">
         <div>
           <label class="text-[10px] text-slate-400 block mb-0.5">Mulai Tanggal</label>
-          <input v-model="filter.startDate" type="date" class="border border-slate-300 rounded px-2 py-1" />
+          <input v-model="filter.startDate" type="date" class="glass-input px-2 py-1 text-xs" />
         </div>
         <div>
           <label class="text-[10px] text-slate-400 block mb-0.5">Sampai Tanggal</label>
-          <input v-model="filter.endDate" type="date" class="border border-slate-300 rounded px-2 py-1" />
+          <input v-model="filter.endDate" type="date" class="glass-input px-2 py-1 text-xs" />
         </div>
         <div>
           <label class="text-[10px] text-slate-400 block mb-0.5">Filter Pemasok</label>
-          <select v-model="filter.idPemasok" class="border border-slate-300 rounded px-2 py-1 bg-white">
+          <select v-model="filter.idPemasok" class="glass-select px-2 py-1 text-xs">
             <option value="">Semua Pemasok</option>
             <option v-for="p in pemasokOptions" :key="p.id_pemasok" :value="p.id_pemasok">
               {{ p.nama_pemasok }}
@@ -36,7 +36,7 @@
         </div>
         <button 
           @click="fetchData" 
-          class="self-end bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded font-medium transition"
+          class="glass-btn-ghost self-end px-3 py-1.5 text-xs"
         >
           Terapkan
         </button>
@@ -46,10 +46,10 @@
     </div>
 
     <!-- Tabel Transaksi Pembelian -->
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+    <div class="glass-surface rounded-2xl overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px]">
+        <table class="glass-table text-left text-xs">
+          <thead class="text-[10px]">
             <tr>
               <th class="py-3 px-4">No. Transaksi</th>
               <th class="py-3 px-4">Waktu</th>
@@ -60,8 +60,8 @@
               <th class="py-3 px-4 text-center">Aksi / Nota</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="item in list" :key="item.id_pembelian" class="hover:bg-slate-50">
+          <tbody>
+            <tr v-for="item in list" :key="item.id_pembelian" class="hover:bg-emerald-50/40">
               <td class="py-3 px-4 font-mono font-semibold text-emerald-700">{{ item.nomor_transaksi }}</td>
               <td class="py-3 px-4 text-slate-600">{{ formatDateTime(item.tanggal_transaksi) }}</td>
               <td class="py-3 px-4">
@@ -72,8 +72,8 @@
               <td class="py-3 px-4 font-bold text-slate-900">Rp {{ Number(item.total_pembelian).toLocaleString('id-ID') }}</td>
               <td class="py-3 px-4">
                 <span 
-                  class="text-[10px] font-semibold px-2 py-0.5 rounded"
-                  :class="item.status_pembayaran === 'Lunas' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                  class="glass-badge text-[10px]"
+                  :class="item.status_pembayaran === 'Lunas' ? 'glass-badge-emerald' : 'glass-badge-amber'"
                 >
                   {{ item.status_pembayaran }}
                 </span>
@@ -81,7 +81,7 @@
               <td class="py-3 px-4 text-center">
                 <button 
                   @click="openDetail(item.id_pembelian)" 
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 font-medium transition"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/60 border border-emerald-500/15 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 font-medium transition"
                 >
                   <Receipt class="w-3.5 h-3.5" />
                   Lihat Nota
@@ -96,18 +96,18 @@
       </div>
     </div>
 
-    <!-- Modal Nota / Bukti Transaksi dengan QR Code -->
+    <!-- Modal Nota / Bukti Transaksi -->
     <Modal :is-open="detailModalOpen" title="Bukti Transaksi Timbang (Nota Pembelian)" size="lg" @close="detailModalOpen = false">
       <div v-if="selectedDetail" id="printable-receipt" class="space-y-4 text-xs text-slate-700 p-2">
         <!-- Header Nota -->
-        <div class="border-b border-slate-200 pb-3 flex justify-between items-start">
+        <div class="border-b border-emerald-500/15 pb-3 flex justify-between items-start">
           <div>
             <h4 class="font-extrabold text-slate-900 text-base">K.A.G GUDANG BARANG BEKAS</h4>
             <p class="text-[11px] text-slate-500">Pusat Penampungan Barang Bekas - Padang, Sumatera Barat</p>
             <p class="text-[11px] text-slate-500">Telp: 0812-3456-7890</p>
           </div>
           <div class="text-right">
-            <span class="font-mono font-bold text-xs bg-slate-100 px-2 py-1 rounded block">
+            <span class="font-mono font-bold text-xs bg-white/60 px-2 py-1 rounded block">
               {{ selectedDetail.nomor_transaksi }}
             </span>
             <span class="text-[10px] text-slate-400 block mt-1">
@@ -117,7 +117,7 @@
         </div>
 
         <!-- Info Pemasok -->
-        <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+        <div class="grid grid-cols-2 gap-2 bg-white/50 p-2.5 rounded-lg border border-emerald-500/15">
           <div>
             <span class="text-slate-400 block text-[10px]">Pemasok:</span>
             <span class="font-bold text-slate-800">{{ selectedDetail.nama_pemasok }} ({{ selectedDetail.kode_pemasok }})</span>
@@ -134,8 +134,8 @@
 
         <!-- Tabel Item Timbang -->
         <div>
-          <table class="w-full text-left text-xs border border-slate-200 rounded overflow-hidden">
-            <thead class="bg-slate-100 text-slate-600 font-semibold text-[11px]">
+          <table class="glass-table w-full text-left text-xs">
+            <thead class="text-[11px]">
               <tr>
                 <th class="p-2">Barang</th>
                 <th class="p-2 text-right">Berat (kg)</th>
@@ -143,7 +143,7 @@
                 <th class="p-2 text-right">Subtotal</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-200">
+            <tbody>
               <tr v-for="it in selectedDetail.items" :key="it.id_detail_pembelian">
                 <td class="p-2 font-medium">{{ it.nama_barang }} ({{ it.nama_kategori }})</td>
                 <td class="p-2 text-right font-mono">{{ it.jumlah_berat }} {{ it.satuan }}</td>
@@ -152,7 +152,7 @@
               </tr>
             </tbody>
             <tfoot>
-              <tr class="bg-slate-50 font-bold border-t border-slate-200 text-sm">
+              <tr class="bg-emerald-50/70 font-bold border-t border-emerald-500/15 text-sm">
                 <td colspan="3" class="p-2 text-right">TOTAL PEMBAYARAN:</td>
                 <td class="p-2 text-right text-emerald-700 font-mono">
                   Rp {{ Number(selectedDetail.total_pembelian).toLocaleString('id-ID') }}
@@ -162,22 +162,10 @@
           </table>
         </div>
 
-        <!-- QR Code Bukti Transaksi -->
-        <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
-          <div class="text-xs text-slate-500 max-w-xs">
-            <p class="font-semibold text-slate-700">QR Code Verifikasi Transaksi:</p>
-            <p class="text-[10px] mt-0.5">Pemasok dapat memindai QR Code ini untuk memeriksa dan memverifikasi detail timbangan secara mandiri (FR-34).</p>
-          </div>
-          <div v-if="selectedDetail.qr_code" class="text-center">
-            <img :src="selectedDetail.qr_code" alt="QR Code Nota" class="w-24 h-24 border border-slate-200 rounded p-1 bg-white inline-block" />
-            <span class="block text-[9px] text-slate-400 font-mono mt-0.5">Token: {{ selectedDetail.qr_token?.slice(0, 10) }}...</span>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <div class="flex justify-end gap-2 pt-2 border-t border-emerald-500/10">
           <button 
             @click="printReceipt" 
-            class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg font-semibold flex items-center gap-1.5 transition text-xs"
+            class="glass-btn-primary px-4 py-2 text-xs gap-1.5"
           >
             <Printer class="w-4 h-4" />
             Cetak Nota

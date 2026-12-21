@@ -36,3 +36,4 @@ const uploadBarang = multer({
 });
 
 module.exports = { uploadBarang, uploadDir };
+
