@@ -517,9 +517,6 @@
           <span class="font-bold text-slate-800">K.A.G Gudang Barang Bekas</span>
           <span>&copy; 2026</span>
         </div>
-        <p class="text-slate-400 text-center sm:text-right">
-          D4 Teknologi Rekayasa Perangkat Lunak &bull; Politeknik Negeri Padang
-        </p>
       </div>
     </footer>
   </div>
@@ -640,9 +637,9 @@ const selectedCategory = ref('Semua');
 const infoUsaha = ref({
   nama_usaha: 'K.A.G (Gudang Pengepul Barang Bekas)',
   pemilik: 'Muhammad Irsyad Gumanof',
-  alamat: 'Padang, Sumatera Barat',
+  alamat: 'Pasaman Barat, Sumatera Barat',
   telepon: '0812-3456-7890',
-  jam_operasional: 'Senin - Sabtu: 08:00 - 17:00 WIB'
+  jam_operasional: 'Senin - Sabtu: 08:00 - 22:00 WIB'
 });
 
 const flowSteps = [

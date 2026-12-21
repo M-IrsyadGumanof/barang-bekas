@@ -20,9 +20,9 @@ exports.getPublicPriceList = async (req, res) => {
       info_usaha: {
         nama_usaha: 'K.A.G (Gudang Pengepul Barang Bekas)',
         pemilik: 'Muhammad Irsyad Gumanof',
-        alamat: 'Padang, Sumatera Barat',
+        alamat: 'Pasaman Barat, Sumatera Barat',
         telepon: '0812-3456-7890',
-        jam_operasional: 'Senin - Sabtu: 08:00 - 17:00 WIB'
+        jam_operasional: 'Senin - Sabtu: 08:00 - 22:00 WIB'
       }
     });
   } catch (error) {

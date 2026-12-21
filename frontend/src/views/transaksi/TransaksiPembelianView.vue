@@ -103,7 +103,7 @@
         <div class="border-b border-emerald-500/15 pb-3 flex justify-between items-start">
           <div>
             <h4 class="font-extrabold text-slate-900 text-base">K.A.G GUDANG BARANG BEKAS</h4>
-            <p class="text-[11px] text-slate-500">Pusat Penampungan Barang Bekas - Padang, Sumatera Barat</p>
+            <p class="text-[11px] text-slate-500">Pusat Penampungan Barang Bekas - Pasaman Barat, Sumatera Barat</p>
             <p class="text-[11px] text-slate-500">Telp: 0812-3456-7890</p>
           </div>
           <div class="text-right">

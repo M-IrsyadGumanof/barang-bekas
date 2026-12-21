@@ -64,7 +64,7 @@
         <div class="border-b border-emerald-500/15 pb-2 flex justify-between items-start">
           <div>
             <h4 class="font-extrabold text-slate-900 text-sm">K.A.G GUDANG BARANG BEKAS</h4>
-            <p class="text-[10px] text-slate-500">Padang, Sumatera Barat</p>
+            <p class="text-[10px] text-slate-500">Pasaman Barat, Sumatera Barat</p>
           </div>
           <span class="font-mono font-bold text-xs bg-white/60 px-2 py-0.5 rounded">
             {{ selectedNota.nomor_transaksi }}

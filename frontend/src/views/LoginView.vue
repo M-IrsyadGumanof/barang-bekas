@@ -12,7 +12,7 @@
         <!-- ========================================== -->
         <!-- SISI KIRI: Branding & Showcase (Visual Hero) -->
         <!-- ========================================== -->
-        <div class="lg:col-span-5 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden border-b lg:border-b-0 lg:border-r border-white/10">
+        <div class="lg:col-span-5 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-6 sm:p-8 text-white flex flex-col justify-between relative overflow-hidden border-b lg:border-b-0 lg:border-r border-white/10">
           <!-- Background Pattern Accents -->
           <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
           <div class="absolute -right-20 -bottom-20 w-64 h-64 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none"></div>
@@ -34,7 +34,7 @@
             </div>
 
             <!-- Hero Copy -->
-            <div class="mt-10 sm:mt-12 space-y-3">
+            <div class="mt-6 sm:mt-8 space-y-3">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                 <Sparkles class="w-3.5 h-3.5" />
                 Sistem Informasi Terpadu
@@ -49,7 +49,7 @@
           </div>
 
           <!-- Feature Highlights Cards (Interactive Hover on Desktop) -->
-          <div class="relative z-10 my-8 space-y-2.5">
+          <div class="relative z-10 my-6 space-y-2">
             <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm flex items-center gap-3 hover:bg-white/10 transition-colors">
               <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                 <Scale class="w-4 h-4" />
@@ -83,7 +83,6 @@
 
           <!-- Footer Credit -->
           <div class="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
-            <span>D4 TRPL &bull; Politeknik Negeri Padang</span>
             <span class="font-mono text-emerald-400">v1.0</span>
           </div>
         </div>
@@ -91,11 +90,11 @@
         <!-- ========================================== -->
         <!-- SISI KANAN: Form Login Interaktif -->
         <!-- ========================================== -->
-        <div class="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-between">
+        <div class="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
           <div class="max-w-md mx-auto w-full">
             
             <!-- Heading Form -->
-            <div class="mb-6">
+            <div class="mb-4">
               <h2 class="text-2xl font-black text-emerald-950 tracking-tight">
                 Selamat Datang Kembali
               </h2>
@@ -105,7 +104,7 @@
             </div>
 
             <!-- Segmented Role Tab Switcher (Modern Pill Switcher) -->
-            <div class="mb-6 p-1 bg-emerald-50/70 rounded-2xl flex items-center gap-1 border border-emerald-500/15">
+            <div class="mb-4 p-1 bg-emerald-50/70 rounded-2xl flex items-center gap-1 border border-emerald-500/15">
               <button 
                 type="button" 
                 @click="switchRole('Pemilik/Pengepul')"
@@ -222,46 +221,35 @@
               </button>
             </form>
 
-            <!-- Demo Quick-Fill Chips (Sangat praktis untuk presentasi/dosen) -->
-            <div class="mt-6 pt-5 border-t border-emerald-500/10">
-              <div class="flex items-center justify-between mb-2.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Uji Coba Cepat (Akun Demo):
-                </span>
-                <span class="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                  1-Klik Isi Form
-                </span>
+            <!-- Info Akun, Kontak & Jam Operasional -->
+            <div class="mt-4 pt-4 border-t border-emerald-500/10 space-y-2">
+              <div class="px-2.5 py-2 rounded-xl bg-emerald-50/70 border border-emerald-500/15 flex items-center gap-2">
+                <ShieldCheck class="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <p class="text-[11px] leading-snug text-emerald-800">
+                  <span class="font-bold">Akun dibuat Admin/Pengepul</span> — hubungi admin untuk akun atau reset password.
+                </p>
               </div>
-              <div class="grid grid-cols-2 gap-2 text-xs">
-                <button 
-                  type="button" 
-                  @click="fillDemo('admin', 'admin123', 'Pemilik/Pengepul')"
-                  class="p-2.5 rounded-xl border border-emerald-500/15 bg-white/45 hover:border-emerald-400/60 hover:bg-emerald-50/70 text-left transition-all duration-150 group cursor-pointer"
-                >
-                  <div class="font-bold text-slate-800 text-[11px] flex items-center gap-1.5">
-                    <ShieldCheck class="w-3.5 h-3.5 text-emerald-600 group-hover:scale-110 transition-transform" />
-                    Pemilik (Admin)
-                  </div>
-                  <div class="text-[10px] text-slate-400 font-mono mt-0.5">admin / admin123</div>
-                </button>
 
-                <button 
-                  type="button" 
-                  @click="fillDemo('andi_pemasok', 'pemasok123', 'Pemasok')"
-                  class="p-2.5 rounded-xl border border-emerald-500/15 bg-white/45 hover:border-teal-400/60 hover:bg-teal-50/70 text-left transition-all duration-150 group cursor-pointer"
-                >
-                  <div class="font-bold text-slate-800 text-[11px] flex items-center gap-1.5">
-                    <Users class="w-3.5 h-3.5 text-teal-600 group-hover:scale-110 transition-transform" />
-                    Pemasok (Andi)
-                  </div>
-                  <div class="text-[10px] text-slate-400 font-mono mt-0.5">andi_pemasok / ...</div>
-                </button>
+              <div class="px-2.5 py-1.5 rounded-xl bg-white/40 border border-emerald-500/10 divide-y divide-emerald-500/10">
+                <div class="flex items-center gap-2 py-1 text-[11px] text-slate-600">
+                  <MapPin class="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Pasaman Barat, Sumatera Barat</span>
+                </div>
+                <div class="flex items-center gap-2 py-1 text-[11px] text-slate-600">
+                  <Clock class="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                  <span>Senin – Sabtu: 08.00 – 22.00 WIB</span>
+                </div>
+                <div class="flex items-center gap-2 py-1 text-[11px] text-slate-600">
+                  <Phone class="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                  <a href="tel:081234567890" class="font-semibold hover:text-emerald-700 transition-colors">
+                    0812-3456-7890
+                  </a>
+                </div>
               </div>
             </div>
 
             <!-- Link Kembali ke Halaman Publik -->
-            <div class="mt-6 text-center">
+            <div class="mt-4 text-center">
               <router-link 
                 to="/" 
                 class="text-xs font-semibold text-slate-500 hover:text-emerald-700 transition-colors inline-flex items-center gap-1.5"
@@ -285,35 +273,22 @@ import { useAuthStore } from '@/stores/auth';
 import { 
   Recycle, Sparkles, Scale, QrCode, TrendingUp, 
   Shield, Users, User, Lock, Eye, EyeOff, 
-  LogIn, Loader2, AlertCircle, X, ShieldCheck, ArrowLeft 
+  LogIn, Loader2, AlertCircle, X, ShieldCheck, ArrowLeft,
+  MapPin, Clock, Phone
 } from 'lucide-vue-next';
 
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
 
-const username = ref('admin');
-const password = ref('admin123');
+const username = ref('');
+const password = ref('');
 const selectedRole = ref('Pemilik/Pengepul');
 const showPassword = ref(false);
 const loading = ref(false);
 const errorMessage = ref('');
 
 const switchRole = (role) => {
-  selectedRole.value = role;
-  errorMessage.value = '';
-  if (role === 'Pemilik/Pengepul') {
-    username.value = 'admin';
-    password.value = 'admin123';
-  } else {
-    username.value = 'andi_pemasok';
-    password.value = 'pemasok123';
-  }
-};
-
-const fillDemo = (u, p, role) => {
-  username.value = u;
-  password.value = p;
   selectedRole.value = role;
   errorMessage.value = '';
 };
