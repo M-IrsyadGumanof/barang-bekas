@@ -51,6 +51,28 @@ export const useAuthStore = defineStore('auth', {
       } catch (err) {
         this.logout();
       }
+    },
+
+    async updateProfile(data) {
+      this.loading = true;
+      this.error = null;
+      try {
+        const res = await authService.updateProfile(data);
+        if (res.token) {
+          this.token = res.token;
+          localStorage.setItem('token', res.token);
+        }
+        if (res.user || res.profile) {
+          this.user = { ...this.user, ...(res.profile || res.user) };
+          localStorage.setItem('user', JSON.stringify(this.user));
+        }
+        return { success: true, message: res.message, profile: res.profile };
+      } catch (err) {
+        this.error = err.response?.data?.message || 'Gagal memperbarui profil.';
+        return { success: false, message: this.error };
+      } finally {
+        this.loading = false;
+      }
     }
   },
 });
