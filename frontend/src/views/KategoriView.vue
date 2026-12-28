@@ -14,11 +14,6 @@
       </button>
     </div>
 
-    <!-- Alert -->
-    <div v-if="alertMessage" class="p-3 rounded-lg text-xs" :class="alertSuccess ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'">
-      {{ alertMessage }}
-    </div>
-
     <!-- Grid Kategori Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
       <div 
@@ -48,7 +43,7 @@
             <Edit2 class="w-3.5 h-3.5" />
           </button>
           <button 
-            @click="deleteItem(item.id_kategori)" 
+            @click="deleteItem(item)"
             class="p-1 text-slate-400 hover:text-rose-600 rounded transition"
             title="Hapus"
           >
@@ -110,27 +105,21 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { masterService } from '@/services/masterService';
+import { useToastStore } from '@/stores/toast';
+import { confirmDialog } from '@/services/confirm';
 import Modal from '@/components/Modal.vue';
 import { FolderPlus, Edit2, Trash2 } from 'lucide-vue-next';
 
+const toast = useToastStore();
 const kategoriList = ref([]);
 const modalOpen = ref(false);
 const isEdit = ref(false);
 const editId = ref(null);
 
-const alertMessage = ref('');
-const alertSuccess = ref(true);
-
 const form = ref({
   nama_kategori: '',
   deskripsi: ''
 });
-
-const showAlert = (msg, success = true) => {
-  alertMessage.value = msg;
-  alertSuccess.value = success;
-  setTimeout(() => { alertMessage.value = ''; }, 4000);
-};
 
 const fetchData = async () => {
   try {
@@ -162,27 +151,33 @@ const saveKategori = async () => {
   try {
     if (isEdit.value) {
       await masterService.updateKategori(editId.value, form.value);
-      showAlert('Kategori berhasil diperbarui!');
+      toast.success('Kategori berhasil diperbarui.');
     } else {
       await masterService.createKategori(form.value);
-      showAlert('Kategori baru berhasil ditambahkan!');
+      toast.success('Kategori baru berhasil ditambahkan.');
     }
     modalOpen.value = false;
     fetchData();
   } catch (err) {
-    showAlert(err.response?.data?.message || 'Gagal menyimpan kategori.', false);
+    toast.error(err.response?.data?.message || 'Gagal menyimpan kategori.');
   }
 };
 
-const deleteItem = async (id) => {
-  if (confirm('Hapus kategori ini?')) {
-    try {
-      await masterService.deleteKategori(id);
-      showAlert('Kategori berhasil dihapus.');
-      fetchData();
-    } catch (err) {
-      showAlert(err.response?.data?.message || 'Gagal menghapus kategori.', false);
-    }
+const deleteItem = async (item) => {
+  const ok = await confirmDialog({
+    title: 'Hapus Kategori?',
+    message: `Kategori "${item.nama_kategori}" akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`,
+    confirmText: 'Ya, Hapus',
+    variant: 'danger'
+  });
+  if (!ok) return;
+
+  try {
+    await masterService.deleteKategori(item.id_kategori);
+    toast.success('Kategori berhasil dihapus.');
+    fetchData();
+  } catch (err) {
+    toast.error(err.response?.data?.message || 'Gagal menghapus kategori.');
   }
 };
 

@@ -41,16 +41,11 @@
       </div>
     </div>
 
-    <!-- Alert -->
-    <div v-if="alertMessage" class="p-3 rounded-lg text-xs" :class="alertSuccess ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'">
-      {{ alertMessage }}
-    </div>
-
     <!-- Tabel Monitoring Stok -->
     <div class="glass-surface rounded-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-emerald-500/10 flex items-center justify-between">
+      <div class="px-5 py-4 border-b border-emerald-500/10 flex items-center justify-between gap-3 flex-wrap">
         <h3 class="font-bold text-slate-800 text-sm">Status Rincian Stok per Barang</h3>
-        <span class="text-xs text-slate-400">Pembaruan otomatis saat transaksi selesai</span>
+        <span class="text-xs text-slate-400">Status dihitung otomatis dari stok dan batas yang tersimpan</span>
       </div>
 
       <div class="overflow-x-auto">
@@ -61,29 +56,65 @@
               <th class="py-3 px-4">Nama Barang</th>
               <th class="py-3 px-4">Kategori</th>
               <th class="py-3 px-4">Stok Fisik Tersedia</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4">Batas Stok</th>
               <th class="py-3 px-4">Harga Beli Lapak</th>
               <th class="py-3 px-4">Harga Jual Pabrik</th>
               <th class="py-3 px-4">Estimasi Nilai Barang</th>
               <th class="py-3 px-4">Terakhir Diperbarui</th>
+              <th class="py-3 px-4 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in stokList" :key="item.id_stok" class="hover:bg-emerald-50/40">
+            <tr
+              v-for="item in stokList"
+              :key="item.id_barang"
+              :id="`stok-row-${item.id_barang}`"
+              class="hover:bg-emerald-50/40 transition-colors"
+              :class="highlightId === item.id_barang ? 'bg-emerald-50/90 ring-1 ring-inset ring-emerald-300' : ''"
+            >
               <td class="py-3 px-4 font-mono font-medium text-slate-700">{{ item.kode_barang }}</td>
               <td class="py-3 px-4 font-semibold text-slate-800">{{ item.nama_barang }}</td>
               <td class="py-3 px-4 text-slate-500">{{ item.nama_kategori }}</td>
               <td class="py-3 px-4">
-                <span 
-                  class="glass-badge text-xs font-mono font-extrabold px-2.5 py-1"
-                  :class="item.jumlah_stok > 0 ? 'glass-badge-emerald' : 'glass-badge-slate'"
-                >
-                  {{ Number(item.jumlah_stok).toLocaleString('id-ID') }} {{ item.satuan }}
-                </span>
+                <div class="flex flex-col items-start gap-1">
+                  <span
+                    class="glass-badge text-xs font-mono font-extrabold px-2.5 py-1"
+                    :class="item.jumlah_stok > 0 ? 'glass-badge-emerald' : 'glass-badge-slate'"
+                  >
+                    {{ formatQty(item.jumlah_stok) }} {{ item.satuan }}
+                  </span>
+                  <span v-if="item.persentase_pemakaian !== null" class="text-[10px] text-slate-400 font-mono">
+                    {{ formatPercent(item.persentase_pemakaian) }} dari maks
+                  </span>
+                </div>
+              </td>
+              <td class="py-3 px-4">
+                <StockStatusBadge :status="item.status_stok" />
+              </td>
+              <td class="py-3 px-4">
+                <div v-if="item.batas_maksimum !== null" class="text-[10px] font-mono leading-relaxed whitespace-nowrap">
+                  <span class="block text-amber-700">Peringatan: {{ formatQty(item.batas_peringatan) }}</span>
+                  <span class="block text-rose-700">Maks: {{ formatQty(item.batas_maksimum) }}</span>
+                </div>
+                <span v-else class="text-[10px] text-slate-400">Belum diatur</span>
               </td>
               <td class="py-3 px-4 text-slate-600 font-mono">Rp {{ Number(item.harga_beli_aktif || 0).toLocaleString('id-ID') }}</td>
               <td class="py-3 px-4 text-teal-700 font-mono font-medium">Rp {{ Number(item.harga_jual_aktif || 0).toLocaleString('id-ID') }}</td>
               <td class="py-3 px-4 font-bold text-slate-900 font-mono">Rp {{ Number(item.nilai_aset_stok || 0).toLocaleString('id-ID') }}</td>
               <td class="py-3 px-4 text-slate-400 font-mono text-[11px]">{{ formatDateTime(item.updated_at) }}</td>
+              <td class="py-3 px-4 text-right">
+                <button
+                  @click="openBatasModal(item)"
+                  class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-900 bg-white/60 border border-emerald-500/20 rounded-lg px-2.5 py-1.5 transition hover:bg-emerald-50 cursor-pointer whitespace-nowrap"
+                >
+                  <Settings2 class="w-3.5 h-3.5" />
+                  <span>Atur Batas</span>
+                </button>
+              </td>
+            </tr>
+            <tr v-if="!stokList.length">
+              <td colspan="11" class="py-8 text-center text-slate-400">Belum ada data stok barang.</td>
             </tr>
           </tbody>
         </table>
@@ -147,21 +178,94 @@
         </div>
       </form>
     </Modal>
+
+    <!-- Modal Batas Stok -->
+    <Modal :is-open="batasModalOpen" title="Atur Batas Stok" size="sm" @close="closeBatasModal">
+      <form @submit.prevent="submitBatas" class="space-y-3.5 text-xs">
+        <div class="rounded-xl bg-emerald-50/60 border border-emerald-500/15 p-3">
+          <p class="font-bold text-slate-800">{{ batasForm.nama_barang }}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">
+            Stok saat ini:
+            <b class="font-mono text-slate-800">{{ formatQty(batasForm.jumlah_stok) }} {{ batasForm.satuan }}</b>
+          </p>
+        </div>
+
+        <div v-if="batasError" class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px]">
+          {{ batasError }}
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Batas Peringatan ({{ batasForm.satuan }}) *</label>
+          <input
+            v-model.number="batasForm.batas_peringatan"
+            type="number"
+            step="0.01"
+            min="0.01"
+            required
+            placeholder="cth: 4000"
+            class="glass-input px-3 py-2 text-xs"
+          />
+          <p class="text-[10px] text-slate-400 mt-1">Stok pada atau di atas nilai ini berstatus Peringatan.</p>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Batas Maksimum ({{ batasForm.satuan }}) *</label>
+          <input
+            v-model.number="batasForm.batas_maksimum"
+            type="number"
+            step="0.01"
+            min="0.02"
+            required
+            placeholder="cth: 5000"
+            class="glass-input px-3 py-2 text-xs"
+          />
+          <p class="text-[10px] text-slate-400 mt-1">Stok pada atau di atas nilai ini berstatus Kritis. Harus lebih besar dari batas peringatan.</p>
+        </div>
+
+        <div class="rounded-xl bg-white/55 border border-emerald-500/15 p-3 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-500">Status setelah disimpan akan dihitung ulang otomatis.</span>
+          <StockStatusBadge :status="batasPreviewStatus" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3">
+          <button
+            type="button"
+            @click="closeBatasModal"
+            class="glass-btn-ghost px-3.5 py-2 text-xs"
+            :disabled="batasSaving"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            class="glass-btn-primary px-4 py-2 text-xs"
+            :disabled="batasSaving"
+          >
+            {{ batasSaving ? 'Menyimpan...' : 'Simpan Batas' }}
+          </button>
+        </div>
+      </form>
+    </Modal>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, nextTick, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { transaksiService } from '../services/transaksiService';
+import { useStockAlertStore } from '../stores/stockAlert';
+import { useToastStore } from '../stores/toast';
 import Modal from '../components/Modal.vue';
-import { Sliders } from 'lucide-vue-next';
+import StockStatusBadge from '../components/StockStatusBadge.vue';
+import { Sliders, Settings2 } from 'lucide-vue-next';
+
+const route = useRoute();
+const stockAlertStore = useStockAlertStore();
+const toast = useToastStore();
 
 const stokList = ref([]);
 const summary = ref({});
 const adjustModalOpen = ref(false);
-
-const alertMessage = ref('');
-const alertSuccess = ref(true);
 
 const adjustForm = ref({
   id_barang: '',
@@ -169,10 +273,42 @@ const adjustForm = ref({
   keterangan: ''
 });
 
-const showAlert = (msg, success = true) => {
-  alertMessage.value = msg;
-  alertSuccess.value = success;
-  setTimeout(() => { alertMessage.value = ''; }, 4000);
+const batasModalOpen = ref(false);
+const batasSaving = ref(false);
+const batasError = ref('');
+const batasForm = ref({
+  id_barang: '',
+  nama_barang: '',
+  satuan: 'kg',
+  jumlah_stok: 0,
+  batas_peringatan: null,
+  batas_maksimum: null
+});
+
+const highlightId = computed(() => {
+  const id = Number(route.query.barang);
+  return Number.isInteger(id) && id > 0 ? id : null;
+});
+
+const batasPreviewStatus = computed(() => {
+  const stok = Number(batasForm.value.jumlah_stok) || 0;
+  const peringatan = Number(batasForm.value.batas_peringatan);
+  const maksimum = Number(batasForm.value.batas_maksimum);
+  if (!Number.isFinite(peringatan) || !Number.isFinite(maksimum) || maksimum <= 0 || peringatan <= 0 || peringatan >= maksimum) {
+    return 'Belum Diatur';
+  }
+  if (stok >= maksimum) return 'Kritis';
+  if (stok >= peringatan) return 'Peringatan';
+  return 'Aman';
+});
+
+const formatQty = (value) => Number(value || 0).toLocaleString('id-ID', {
+  maximumFractionDigits: 2
+});
+
+const formatPercent = (value) => {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) return '-';
+  return `${Number(value).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`;
 };
 
 const formatDateTime = (str) => {
@@ -183,6 +319,16 @@ const formatDateTime = (str) => {
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit'
+  });
+};
+
+const scrollToHighlight = () => {
+  if (!highlightId.value) return;
+  nextTick(() => {
+    document.getElementById(`stok-row-${highlightId.value}`)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
   });
 };
 
@@ -208,16 +354,73 @@ const openAdjustModal = () => {
 const submitAdjust = async () => {
   try {
     await transaksiService.adjustStok(adjustForm.value);
-    showAlert('Stok barang berhasil diperbarui!');
+    toast.success('Stok barang berhasil diperbarui.');
     adjustModalOpen.value = false;
-    fetchStok();
+    await fetchStok();
+    stockAlertStore.fetchRingkasan({ force: true });
   } catch (err) {
-    showAlert(err.response?.data?.message || 'Gagal menyesuaikan stok.', false);
+    toast.error(err.response?.data?.message || 'Gagal menyesuaikan stok.');
   }
 };
 
-onMounted(() => {
-  fetchStok();
+const openBatasModal = (item) => {
+  batasError.value = '';
+  batasForm.value = {
+    id_barang: item.id_barang,
+    nama_barang: item.nama_barang,
+    satuan: item.satuan,
+    jumlah_stok: item.jumlah_stok,
+    batas_peringatan: item.batas_peringatan,
+    batas_maksimum: item.batas_maksimum
+  };
+  batasModalOpen.value = true;
+};
+
+const closeBatasModal = () => {
+  if (batasSaving.value) return;
+  batasModalOpen.value = false;
+  batasError.value = '';
+};
+
+const submitBatas = async () => {
+  batasError.value = '';
+  const peringatan = Number(batasForm.value.batas_peringatan);
+  const maksimum = Number(batasForm.value.batas_maksimum);
+
+  if (!Number.isFinite(peringatan) || !Number.isFinite(maksimum) || peringatan <= 0 || maksimum <= 0) {
+    batasError.value = 'Batas peringatan dan batas maksimum harus berupa angka lebih besar dari 0.';
+    return;
+  }
+  if (peringatan >= maksimum) {
+    batasError.value = 'Batas peringatan harus lebih kecil dari batas maksimum.';
+    return;
+  }
+
+  batasSaving.value = true;
+  try {
+    const res = await transaksiService.updateBatasStok(batasForm.value.id_barang, {
+      batas_peringatan: peringatan,
+      batas_maksimum: maksimum
+    });
+    batasModalOpen.value = false;
+    toast.success(res.data?.message || 'Batas stok berhasil disimpan.');
+    await fetchStok();
+    stockAlertStore.fetchRingkasan({ force: true });
+  } catch (err) {
+    const message = err.response?.data?.message || 'Gagal menyimpan batas stok.';
+    batasError.value = message;
+    toast.error(message);
+  } finally {
+    batasSaving.value = false;
+  }
+};
+
+watch(() => route.query.barang, () => {
+  scrollToHighlight();
+});
+
+onMounted(async () => {
+  await fetchStok();
+  scrollToHighlight();
 });
 </script>
-

@@ -173,11 +173,19 @@ exports.remove = async (req, res) => {
       'SELECT COUNT(*) as inJual FROM detail_transaksi_penjualan WHERE id_barang = ?',
       [id]
     );
+    const [[{ inPengolahan }]] = await pool.query(
+      'SELECT COUNT(*) as inPengolahan FROM detail_pengolahan WHERE id_barang = ?',
+      [id]
+    );
+    const [[{ inPengolahanInput }]] = await pool.query(
+      'SELECT COUNT(*) as inPengolahanInput FROM pengolahan WHERE id_barang_input = ?',
+      [id]
+    );
 
-    if (inBeli > 0 || inJual > 0) {
+    if (inBeli > 0 || inJual > 0 || inPengolahan > 0 || inPengolahanInput > 0) {
       return res.status(400).json({
         success: false,
-        message: 'Barang tidak dapat dihapus karena sudah memiliki histori transaksi.'
+        message: 'Barang tidak dapat dihapus karena sudah memiliki histori transaksi atau pengolahan.'
       });
     }
 

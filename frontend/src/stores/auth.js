@@ -17,11 +17,11 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
-    async login(username, password) {
+    async login(username, password, expectedRole) {
       this.loading = true;
       this.error = null;
       try {
-        const response = await authService.login(username, password);
+        const response = await authService.login(username, password, expectedRole);
         this.token = response.token;
         this.user = response.user;
         localStorage.setItem('token', response.token);

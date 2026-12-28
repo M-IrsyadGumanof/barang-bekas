@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const fs = require('fs');
 const path = require('path');
 const dotenv = require('dotenv');
+const { sinkronisasiSemuaNotifikasi } = require('../services/stokStatusService');
 
 dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
@@ -194,6 +195,31 @@ async function initDatabase() {
       console.log('----------------------------------------------------');
     } else {
       console.log('ℹ️ Data tabel sudah ada. Lewati seeder (gunakan --seed untuk memaksa isi).');
+    }
+
+    // 8. Seed rekomendasi batas stok awal (tidak menimpa batas yang sudah diubah admin)
+    const batasStokList = [
+      [1, 4000, 5000], [2, 1000, 1500], [3, 500, 800], [4, 1000, 1500], [5, 1000, 1500],
+      [6, 2000, 3000], [7, 1000, 1500], [8, 1000, 1500], [9, 1000, 1500], [10, 500, 800],
+      [11, 1000, 1500], [12, 150, 200], [13, 200, 300], [14, 500, 800], [15, 300, 500],
+      [16, 500, 800], [17, 800, 1000], [18, 300, 500], [19, 300, 500], [20, 500, 800],
+      [21, 300, 500], [22, 500, 800], [23, 1000, 1500], [24, 500, 800], [25, 500, 800]
+    ];
+    await connection.query(`
+      INSERT IGNORE INTO batas_stok (id_barang, batas_peringatan, batas_maksimum)
+      VALUES ?
+    `, [batasStokList]);
+    console.log('✅ Rekomendasi batas stok awal berhasil diverifikasi.');
+
+    // 9. Sinkronkan notifikasi stok dengan kondisi stok saat ini
+    await connection.beginTransaction();
+    try {
+      const totalBarang = await sinkronisasiSemuaNotifikasi(connection);
+      await connection.commit();
+      console.log(`✅ Sinkronisasi notifikasi stok selesai untuk ${totalBarang} barang.`);
+    } catch (syncError) {
+      await connection.rollback();
+      throw syncError;
     }
 
   } catch (error) {

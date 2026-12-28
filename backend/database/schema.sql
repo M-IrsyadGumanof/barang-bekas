@@ -153,3 +153,69 @@ CREATE TABLE IF NOT EXISTS pembayaran (
   keterangan VARCHAR(255) NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- 13. Tabel pengolahan (Header & Data Barang Input)
+CREATE TABLE IF NOT EXISTS pengolahan (
+  id_pengolahan INT AUTO_INCREMENT PRIMARY KEY,
+  nomor_pengolahan VARCHAR(50) NOT NULL UNIQUE,
+  tanggal_pengolahan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id_barang_input INT NOT NULL,
+  berat_input DECIMAL(10, 2) NOT NULL,
+  id_user INT NOT NULL,
+  total_barang_jual DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  total_limbah DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  selisih_berat DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  status_pengolahan ENUM('Draft', 'Selesai') NOT NULL DEFAULT 'Draft',
+  catatan TEXT NULL,
+  confirmed_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_pengolahan_barang_input FOREIGN KEY (id_barang_input) REFERENCES barang (id_barang) ON DELETE RESTRICT,
+  CONSTRAINT fk_pengolahan_user FOREIGN KEY (id_user) REFERENCES users (id_user) ON DELETE RESTRICT,
+  INDEX idx_pengolahan_tanggal (tanggal_pengolahan),
+  INDEX idx_pengolahan_status (status_pengolahan)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 14. Tabel detail_pengolahan (Rincian Hasil Sortir & Limbah)
+CREATE TABLE IF NOT EXISTS detail_pengolahan (
+  id_detail_pengolahan INT AUTO_INCREMENT PRIMARY KEY,
+  id_pengolahan INT NOT NULL,
+  id_barang INT NULL,
+  nama_hasil VARCHAR(100) NOT NULL,
+  kategori_hasil ENUM('Barang Jual', 'Limbah') NOT NULL,
+  berat DECIMAL(10, 2) NOT NULL,
+  keterangan VARCHAR(255) NULL,
+  CONSTRAINT fk_detail_pengolahan_header FOREIGN KEY (id_pengolahan) REFERENCES pengolahan (id_pengolahan) ON DELETE CASCADE,
+  CONSTRAINT fk_detail_pengolahan_barang FOREIGN KEY (id_barang) REFERENCES barang (id_barang) ON DELETE RESTRICT,
+  INDEX idx_detail_pengolahan_header (id_pengolahan)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 15. Tabel batas_stok (Ambang Peringatan & Maksimum Stok per Barang)
+CREATE TABLE IF NOT EXISTS batas_stok (
+  id_batas_stok INT AUTO_INCREMENT PRIMARY KEY,
+  id_barang INT NOT NULL UNIQUE,
+  batas_peringatan DECIMAL(10, 2) NOT NULL,
+  batas_maksimum DECIMAL(10, 2) NOT NULL,
+  updated_by INT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_batas_stok_barang FOREIGN KEY (id_barang) REFERENCES barang (id_barang) ON DELETE CASCADE,
+  CONSTRAINT fk_batas_stok_user FOREIGN KEY (updated_by) REFERENCES users (id_user) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 16. Tabel notifikasi_stok (Riwayat & Notifikasi Aktif Peringatan/Kritis)
+CREATE TABLE IF NOT EXISTS notifikasi_stok (
+  id_notifikasi INT AUTO_INCREMENT PRIMARY KEY,
+  id_barang INT NOT NULL,
+  status_stok ENUM('Peringatan', 'Kritis') NOT NULL,
+  jumlah_stok DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  batas_peringatan DECIMAL(10, 2) NOT NULL,
+  batas_maksimum DECIMAL(10, 2) NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  dibaca_pada DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  resolved_at DATETIME NULL,
+  CONSTRAINT fk_notifikasi_stok_barang FOREIGN KEY (id_barang) REFERENCES barang (id_barang) ON DELETE CASCADE,
+  INDEX idx_notifikasi_barang_aktif (id_barang, is_active, created_at),
+  INDEX idx_notifikasi_aktif (is_active, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+

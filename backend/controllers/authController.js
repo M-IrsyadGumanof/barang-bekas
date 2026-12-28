@@ -10,7 +10,7 @@ const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
  */
 exports.login = async (req, res) => {
   try {
-    const { username, password } = req.body;
+    const { username, password, expected_role } = req.body;
 
     if (!username || !password) {
       return res.status(400).json({
@@ -50,6 +50,15 @@ exports.login = async (req, res) => {
       return res.status(401).json({
         success: false,
         message: 'Kredensial tidak valid. Password salah.'
+      });
+    }
+
+    // Validasi kecocokan role yang dipilih di halaman login
+    if (expected_role && expected_role !== user.role) {
+      const actualLabel = user.role === 'Pemilik/Pengepul' ? 'Pemilik / Admin' : 'Pemasok / Mitra';
+      return res.status(403).json({
+        success: false,
+        message: `Akun ini terdaftar sebagai ${actualLabel}. Silakan pilih tab ${actualLabel} untuk masuk.`
       });
     }
 

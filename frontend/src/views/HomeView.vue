@@ -460,6 +460,17 @@
     </section>
 
     <!-- ========================================== -->
+    <!-- VISUALISASI 3D KOMODITAS (Canvas 2D Murni) -->
+    <!-- ========================================== -->
+    <section id="visualisasi-3d" class="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <Commodity3DCanvas
+        :items="prices"
+        :selected-category="selectedCategory"
+        @select-category="(cat) => selectedCategory = cat"
+      />
+    </section>
+
+    <!-- ========================================== -->
     <!-- KONTAK & LOKASI (Cerah & Bersih)           -->
     <!-- ========================================== -->
     <section id="kontak" class="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
@@ -527,6 +538,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { transaksiService } from '@/services/transaksiService';
 import { getImageUrl } from '@/services/api';
+import Commodity3DCanvas from '@/components/Commodity3DCanvas.vue';
 import { 
   Recycle, QrCode, LogIn, LayoutDashboard, Menu, X, Tag,
   ShieldCheck, Info, GitMerge, Sparkles, Building2,

@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { pool } = require('../config/db');
 const { generateQrDataUrl, buildVerificationUrl } = require('../services/qrService');
+const { sinkronisasiNotifikasiBarang } = require('../services/stokStatusService');
 
 // Format: TRX-JL-YYYYMMDD-XXXX
 async function generateNoTransaksiPenjualan(connection) {
@@ -113,6 +114,8 @@ exports.create = async (req, res) => {
       await connection.query(`
         UPDATE stok SET jumlah_stok = jumlah_stok - ? WHERE id_barang = ?
       `, [item.jumlah_berat, item.id_barang]);
+
+      await sinkronisasiNotifikasiBarang(connection, item.id_barang);
     }
 
     // 4. Catat Pembayaran
