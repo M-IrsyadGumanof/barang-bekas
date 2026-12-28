@@ -36,10 +36,6 @@
         </div>
       </div>
 
-      <div v-if="successMsg" class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-        <CheckCircle2 class="w-4 h-4 text-emerald-600 shrink-0" />
-        <span>{{ successMsg }}</span>
-      </div>
       <div v-if="errorMsg" class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
         <AlertCircle class="w-4 h-4 text-rose-600 shrink-0" />
         <span>{{ errorMsg }}</span>
@@ -149,15 +145,16 @@
 <script setup>
 import { reactive, ref, computed, onMounted } from 'vue';
 import { useAuthStore } from '../stores/auth';
+import { useToastStore } from '../stores/toast';
 import {
   User, Mail, Lock, Phone, MapPin, Save, Loader2,
-  CheckCircle2, AlertCircle, RefreshCw, ShieldCheck
+  AlertCircle, RefreshCw, ShieldCheck
 } from 'lucide-vue-next';
 
 const authStore = useAuthStore();
+const toast = useToastStore();
 const loadingProfile = ref(true);
 const saving = ref(false);
-const successMsg = ref('');
 const errorMsg = ref('');
 
 const form = reactive({
@@ -191,12 +188,10 @@ const fillForm = () => {
 
 const resetForm = () => {
   fillForm();
-  successMsg.value = '';
   errorMsg.value = '';
 };
 
 const handleSubmit = async () => {
-  successMsg.value = '';
   errorMsg.value = '';
 
   if (!form.username || !form.email) {
@@ -241,10 +236,12 @@ const handleSubmit = async () => {
   saving.value = false;
 
   if (res.success) {
-    successMsg.value = res.message || 'Profil berhasil diperbarui.';
+    toast.success(res.message || 'Profil berhasil diperbarui.');
     fillForm();
   } else {
-    errorMsg.value = res.message || 'Gagal memperbarui profil.';
+    const message = res.message || 'Gagal memperbarui profil.';
+    errorMsg.value = message;
+    toast.error(message);
   }
 };
 

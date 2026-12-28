@@ -28,7 +28,9 @@ app.use('/api/barang', require('./routes/barangRoutes'));
 app.use('/api/harga', require('./routes/hargaRoutes'));
 app.use('/api/pembelian', require('./routes/transaksiPembelianRoutes'));
 app.use('/api/penjualan', require('./routes/transaksiPenjualanRoutes'));
+app.use('/api/pengolahan', require('./routes/pengolahanRoutes'));
 app.use('/api/stok', require('./routes/stokRoutes'));
+app.use('/api/notifikasi', require('./routes/notifikasiRoutes'));
 app.use('/api/laporan', require('./routes/laporanRoutes'));
 app.use('/api/public', require('./routes/publicRoutes'));
 

@@ -166,9 +166,11 @@
 import { ref, onMounted } from 'vue';
 import { transaksiService } from '@/services/transaksiService';
 import { masterService } from '@/services/masterService';
+import { useToastStore } from '@/stores/toast';
 import Modal from '@/components/Modal.vue';
 import { PlusCircle, Receipt } from 'lucide-vue-next';
 
+const toast = useToastStore();
 const list = ref([]);
 const pembeliOptions = ref([]);
 const filter = ref({
@@ -219,7 +221,7 @@ const openDetail = async (id) => {
     selectedDetail.value = res.data.data;
     detailModalOpen.value = true;
   } catch (err) {
-    alert('Gagal memuat detail penjualan.');
+    toast.error('Gagal memuat detail penjualan.');
   }
 };
 

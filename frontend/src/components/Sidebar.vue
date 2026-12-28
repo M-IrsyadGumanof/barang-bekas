@@ -65,16 +65,40 @@
             <span>Penjualan (Pabrik)</span>
           </router-link>
 
-          <router-link 
-            to="/stok" 
+          <router-link
+            to="/pengolahan"
             @click="$emit('close')"
             class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-200"
-            :class="$route.path === '/stok' 
-              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/20' 
+            :class="$route.path.startsWith('/pengolahan')
+              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/20'
+              : 'text-slate-600 hover:bg-emerald-50/80 hover:text-emerald-700'"
+          >
+            <Recycle class="w-4 h-4" />
+            <span>Pengolahan Barang</span>
+          </router-link>
+
+          <router-link
+            to="/stok"
+            @click="$emit('close')"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-200"
+            :class="$route.path === '/stok'
+              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/20'
               : 'text-slate-600 hover:bg-emerald-50/80 hover:text-emerald-700'"
           >
             <Boxes class="w-4 h-4" />
             <span>Kelola Stok Gudang</span>
+          </router-link>
+
+          <router-link
+            to="/notifikasi"
+            @click="$emit('close')"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-200"
+            :class="$route.path === '/notifikasi'
+              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/20'
+              : 'text-slate-600 hover:bg-emerald-50/80 hover:text-emerald-700'"
+          >
+            <Bell class="w-4 h-4" />
+            <span>Notifikasi Stok</span>
           </router-link>
 
           <div class="pt-4 pb-1 px-3.5 text-[10px] uppercase font-extrabold text-emerald-700/60 tracking-wider">
@@ -204,8 +228,8 @@
 <script setup>
 import { useAuthStore } from '../stores/auth';
 import { 
-  LayoutDashboard, Scale, Truck, Boxes, Package, Layers, 
-  Coins, Users, Building2, TrendingUp, Receipt, UserCircle, X, Recycle 
+  LayoutDashboard, Scale, Truck, Boxes, Package, Layers,
+  Coins, Users, Building2, TrendingUp, Receipt, UserCircle, X, Recycle, Bell
 } from 'lucide-vue-next';
 
 defineProps({

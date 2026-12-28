@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { pool } = require('../config/db');
 const { generateQrDataUrl, buildVerificationUrl } = require('../services/qrService');
+const { sinkronisasiNotifikasiBarang } = require('../services/stokStatusService');
 
 // Format: TRX-BL-YYYYMMDD-XXXX
 async function generateNoTransaksi(connection) {
@@ -96,6 +97,8 @@ exports.create = async (req, res) => {
         VALUES (?, ?) 
         ON DUPLICATE KEY UPDATE jumlah_stok = jumlah_stok + ?
       `, [item.id_barang, item.jumlah_berat, item.jumlah_berat]);
+
+      await sinkronisasiNotifikasiBarang(connection, item.id_barang);
     }
 
     // 3. Catat Riwayat Pembayaran (jika Lunas/Sebagian)

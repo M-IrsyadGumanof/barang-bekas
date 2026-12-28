@@ -6,7 +6,7 @@ exports.getPublicPriceList = async (req, res) => {
     const [rows] = await pool.query(`
       SELECT b.id_barang, b.kode_barang, b.nama_barang, b.satuan, b.deskripsi, b.gambar,
              kb.nama_kategori,
-             h.harga_beli, h.harga_jual, h.tanggal_mulai_berlaku
+             h.harga_beli, h.tanggal_mulai_berlaku
       FROM barang b
       JOIN kategori_barang kb ON b.id_kategori = kb.id_kategori
       JOIN harga h ON b.id_barang = h.id_barang AND h.status_harga = 'Aktif'

@@ -29,11 +29,6 @@
       <span class="text-xs text-slate-400 font-medium">Total: {{ pemasokList.length }} Pemasok</span>
     </div>
 
-    <!-- Alert Sukses / Error -->
-    <div v-if="alertMessage" class="p-3 rounded-lg text-xs" :class="alertSuccess ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'">
-      {{ alertMessage }}
-    </div>
-
     <!-- Tabel Data Pemasok -->
     <div class="glass-surface rounded-2xl overflow-hidden">
       <div class="overflow-x-auto">
@@ -71,7 +66,7 @@
                     <Edit2 class="w-3.5 h-3.5" />
                   </button>
                   <button 
-                    @click="deleteItem(item.id_pemasok)" 
+                    @click="deleteItem(item)"
                     class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded transition"
                     title="Hapus"
                   >
@@ -189,18 +184,18 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { masterService } from '@/services/masterService';
+import { useToastStore } from '@/stores/toast';
+import { confirmDialog } from '@/services/confirm';
 import Modal from '@/components/Modal.vue';
 import { UserPlus, Search, User, Edit2, Trash2 } from 'lucide-vue-next';
 
+const toast = useToastStore();
 const pemasokList = ref([]);
 const search = ref('');
 const modalOpen = ref(false);
 const isEdit = ref(false);
 const editId = ref(null);
 const createAccount = ref(false);
-
-const alertMessage = ref('');
-const alertSuccess = ref(true);
 
 const form = ref({
   nama_pemasok: '',
@@ -210,12 +205,6 @@ const form = ref({
   email: '',
   password: ''
 });
-
-const showAlert = (msg, success = true) => {
-  alertMessage.value = msg;
-  alertSuccess.value = success;
-  setTimeout(() => { alertMessage.value = ''; }, 4000);
-};
 
 const fetchData = async () => {
   try {
@@ -249,27 +238,33 @@ const savePemasok = async () => {
   try {
     if (isEdit.value) {
       await masterService.updatePemasok(editId.value, form.value);
-      showAlert('Data pemasok berhasil diperbarui!');
+      toast.success('Data pemasok berhasil diperbarui.');
     } else {
       await masterService.createPemasok(form.value);
-      showAlert('Pemasok baru berhasil ditambahkan!');
+      toast.success('Pemasok baru berhasil ditambahkan.');
     }
     modalOpen.value = false;
     fetchData();
   } catch (err) {
-    showAlert(err.response?.data?.message || 'Gagal menyimpan data pemasok.', false);
+    toast.error(err.response?.data?.message || 'Gagal menyimpan data pemasok.');
   }
 };
 
-const deleteItem = async (id) => {
-  if (confirm('Apakah Anda yakin ingin menghapus pemasok ini?')) {
-    try {
-      await masterService.deletePemasok(id);
-      showAlert('Pemasok berhasil dihapus.');
-      fetchData();
-    } catch (err) {
-      showAlert(err.response?.data?.message || 'Gagal menghapus pemasok.', false);
-    }
+const deleteItem = async (item) => {
+  const ok = await confirmDialog({
+    title: 'Hapus Pemasok?',
+    message: `Data pemasok "${item.nama_pemasok}" akan dihapus. Tindakan ini tidak dapat dibatalkan.`,
+    confirmText: 'Ya, Hapus',
+    variant: 'danger'
+  });
+  if (!ok) return;
+
+  try {
+    await masterService.deletePemasok(item.id_pemasok);
+    toast.success('Pemasok berhasil dihapus.');
+    fetchData();
+  } catch (err) {
+    toast.error(err.response?.data?.message || 'Gagal menghapus pemasok.');
   }
 };
 

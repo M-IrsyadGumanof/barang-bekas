@@ -297,11 +297,12 @@ const handleLogin = async () => {
   errorMessage.value = '';
   loading.value = true;
   try {
-    const result = await authStore.login(username.value.trim(), password.value);
+    const result = await authStore.login(username.value.trim(), password.value, selectedRole.value);
     if (result.success) {
+      const roleHome = authStore.isPemasok ? '/riwayat-saya' : '/dashboard';
       const redirectPath = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/')
         ? route.query.redirect
-        : '/dashboard';
+        : roleHome;
       router.push(redirectPath);
     } else {
       errorMessage.value = result.message || 'Kredensial tidak valid. Silakan periksa kembali username dan password Anda.';

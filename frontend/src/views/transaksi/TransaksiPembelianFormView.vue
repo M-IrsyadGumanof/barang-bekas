@@ -281,9 +281,11 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { transaksiService } from '@/services/transaksiService';
 import { masterService } from '@/services/masterService';
+import { useToastStore } from '@/stores/toast';
 import { Plus, Trash2, Save, AlertCircle, Search, Layers, Check } from 'lucide-vue-next';
 
 const router = useRouter();
+const toast = useToastStore();
 const pemasokList = ref([]);
 const barangList = ref([]);
 const submitting = ref(false);
@@ -403,9 +405,12 @@ const submitTransaksi = async () => {
   submitting.value = true;
   try {
     await transaksiService.createPembelian(form.value);
+    toast.success('Transaksi pembelian berhasil disimpan. Stok bertambah.');
     router.push('/pembelian');
   } catch (err) {
-    errorMessage.value = err.response?.data?.message || 'Gagal menyimpan transaksi pembelian.';
+    const message = err.response?.data?.message || 'Gagal menyimpan transaksi pembelian.';
+    errorMessage.value = message;
+    toast.error(message);
   } finally {
     submitting.value = false;
   }

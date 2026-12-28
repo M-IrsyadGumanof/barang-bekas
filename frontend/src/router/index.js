@@ -13,7 +13,10 @@ import TransaksiPembelianView from '../views/transaksi/TransaksiPembelianView.vu
 import TransaksiPembelianFormView from '../views/transaksi/TransaksiPembelianFormView.vue';
 import TransaksiPenjualanView from '../views/transaksi/TransaksiPenjualanView.vue';
 import TransaksiPenjualanFormView from '../views/transaksi/TransaksiPenjualanFormView.vue';
+import PengolahanView from '../views/pengolahan/PengolahanView.vue';
+import PengolahanFormView from '../views/pengolahan/PengolahanFormView.vue';
 import StokView from '../views/StokView.vue';
+import NotifikasiView from '../views/NotifikasiView.vue';
 import LaporanView from '../views/LaporanView.vue';
 import RiwayatPemasokView from '../views/RiwayatPemasokView.vue';
 import ProfilView from '../views/ProfilView.vue';
@@ -99,9 +102,27 @@ const routes = [
     meta: { requiresAuth: true, role: 'Pemilik/Pengepul' }
   },
   {
+    path: '/pengolahan',
+    name: 'Pengolahan',
+    component: PengolahanView,
+    meta: { requiresAuth: true, role: 'Pemilik/Pengepul' }
+  },
+  {
+    path: '/pengolahan/buat',
+    name: 'PengolahanForm',
+    component: PengolahanFormView,
+    meta: { requiresAuth: true, role: 'Pemilik/Pengepul' }
+  },
+  {
     path: '/stok',
     name: 'Stok',
     component: StokView,
+    meta: { requiresAuth: true, role: 'Pemilik/Pengepul' }
+  },
+  {
+    path: '/notifikasi',
+    name: 'Notifikasi',
+    component: NotifikasiView,
     meta: { requiresAuth: true, role: 'Pemilik/Pengepul' }
   },
   {
@@ -148,14 +169,14 @@ router.beforeEach((to, from, next) => {
     }
 
     if (to.meta.role && user?.role !== to.meta.role) {
-      // Jika peran tidak sesuai, arahkan ke dashboard
-      return next({ name: 'Dashboard' });
+      // Jika peran tidak sesuai, arahkan ke halaman utama sesuai peran pengguna
+      return next({ name: user?.role === 'Pemasok' ? 'RiwayatPemasok' : 'Dashboard' });
     }
   }
 
-  // Jika sudah login dan mencoba ke halaman login, alihkan ke dashboard
+  // Jika sudah login dan mencoba ke halaman login, alihkan ke halaman utama sesuai peran
   if (to.name === 'Login' && token) {
-    return next({ name: 'Dashboard' });
+    return next({ name: user?.role === 'Pemasok' ? 'RiwayatPemasok' : 'Dashboard' });
   }
 
   next();

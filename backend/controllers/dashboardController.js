@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const { getRingkasanStok } = require('../services/stokStatusService');
 
 const formatRupiahNotif = (val) => 'Rp ' + (Number(val) || 0).toLocaleString('id-ID');
 
@@ -69,6 +70,60 @@ exports.getPemilikDashboard = async (req, res) => {
       ORDER BY s.jumlah_stok DESC
     `);
 
+    // 11. Ringkasan status stok (sumber perhitungan yang sama dengan navbar & halaman stok)
+    const { ringkasan, peringatan } = await getRingkasanStok(pool);
+
+    // 12. Aktivitas stok terbaru dari transaksi & pengolahan nyata
+    const [aktivitasRows] = await pool.query(`
+      SELECT * FROM (
+        SELECT 'Pembelian' AS tipe, tp.tanggal_transaksi AS waktu, tp.nomor_transaksi,
+               p.nama_pemasok AS nama_pihak, b.id_barang, b.nama_barang, b.satuan,
+               dtp.jumlah_berat AS jumlah, 'masuk' AS arah
+        FROM detail_transaksi_pembelian dtp
+        JOIN transaksi_pembelian tp ON dtp.id_pembelian = tp.id_pembelian
+        JOIN pemasok p ON tp.id_pemasok = p.id_pemasok
+        JOIN barang b ON dtp.id_barang = b.id_barang
+        WHERE tp.status_transaksi = 'Selesai'
+
+        UNION ALL
+
+        SELECT 'Penjualan' AS tipe, tp.tanggal_transaksi AS waktu, tp.nomor_transaksi,
+               pb.nama_pembeli AS nama_pihak, b.id_barang, b.nama_barang, b.satuan,
+               dtj.jumlah_berat AS jumlah, 'keluar' AS arah
+        FROM detail_transaksi_penjualan dtj
+        JOIN transaksi_penjualan tp ON dtj.id_penjualan = tp.id_penjualan
+        JOIN pembeli pb ON tp.id_pembeli = pb.id_pembeli
+        JOIN barang b ON dtj.id_barang = b.id_barang
+        WHERE tp.status_transaksi = 'Selesai'
+
+        UNION ALL
+
+        SELECT 'Pengolahan' AS tipe, COALESCE(p.confirmed_at, p.tanggal_pengolahan) AS waktu,
+               p.nomor_pengolahan, 'Proses Sortir' AS nama_pihak, b.id_barang, b.nama_barang,
+               b.satuan, p.berat_input AS jumlah, 'keluar' AS arah
+        FROM pengolahan p
+        JOIN barang b ON p.id_barang_input = b.id_barang
+        WHERE p.status_pengolahan = 'Selesai'
+
+        UNION ALL
+
+        SELECT 'Pengolahan' AS tipe, COALESCE(p.confirmed_at, p.tanggal_pengolahan) AS waktu,
+               p.nomor_pengolahan, 'Hasil Sortir' AS nama_pihak, b.id_barang, b.nama_barang,
+               b.satuan, dp.berat AS jumlah, 'masuk' AS arah
+        FROM detail_pengolahan dp
+        JOIN pengolahan p ON dp.id_pengolahan = p.id_pengolahan
+        JOIN barang b ON dp.id_barang = b.id_barang
+        WHERE p.status_pengolahan = 'Selesai' AND dp.kategori_hasil = 'Barang Jual'
+      ) aktivitas
+      ORDER BY aktivitas.waktu DESC, aktivitas.nomor_transaksi DESC
+      LIMIT 10
+    `);
+
+    const aktivitasStokTerbaru = aktivitasRows.map(row => ({
+      ...row,
+      jumlah: parseFloat(row.jumlah) || 0
+    }));
+
     return res.json({
       success: true,
       data: {
@@ -83,7 +138,10 @@ exports.getPemilikDashboard = async (req, res) => {
         perkiraan_keuntungan,
         pembelian_terbaru: pembelianTerbaru,
         penjualan_terbaru: penjualanTerbaru,
-        stok_barang: stokBarang
+        stok_barang: stokBarang,
+        ringkasan_stok: ringkasan,
+        peringatan_stok: peringatan,
+        aktivitas_stok_terbaru: aktivitasStokTerbaru
       }
     });
 

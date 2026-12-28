@@ -65,6 +65,45 @@
     <!-- TAMPILAN DASHBOARD PEMILIK / ADMIN         -->
     <!-- ========================================== -->
     <template v-if="authStore.isPemilik">
+      <!-- Ringkasan Status Stok -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-in-up" style="animation-delay: 40ms;">
+        <StatCard
+          title="Total Jenis Barang"
+          :value="ringkasanStok.total_jenis_barang || 0"
+          subtitle="Barang aktif terdaftar"
+          badge="Master Barang"
+          :icon="Package"
+          color="teal"
+        />
+
+        <StatCard
+          title="Peringatan Stok"
+          :value="ringkasanStok.peringatan || 0"
+          subtitle="Perlu dipantau segera"
+          badge="Perlu Pantau"
+          :icon="AlertTriangle"
+          color="amber"
+        />
+
+        <StatCard
+          title="Stok Kritis"
+          :value="ringkasanStok.kritis || 0"
+          subtitle="Butuh tindakan segera"
+          badge="Prioritas"
+          :icon="AlertOctagon"
+          color="rose"
+        />
+
+        <StatCard
+          title="Stok Aman"
+          :value="ringkasanStok.stok_aman || 0"
+          :subtitle="ringkasanStok.belum_diatur ? `${ringkasanStok.belum_diatur} barang belum diatur` : 'Dalam batas aman'"
+          badge="Dalam Batas"
+          :icon="CheckCircle2"
+          color="emerald"
+        />
+      </div>
+
       <!-- 4 KPI Stat Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-in-up" style="animation-delay: 60ms;">
         <StatCard 
@@ -186,7 +225,14 @@
         <!-- Grafik 2: Proporsi Stok & Estimasi Laba Kotor -->
         <div class="lg:col-span-5 flex flex-col gap-5">
           <!-- Card Estimasi Laba Kotor -->
-          <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-6 text-white shadow-lg shadow-emerald-500/20 relative overflow-hidden">
+          <div
+            class="rounded-3xl p-6 text-white shadow-lg relative overflow-hidden transition-colors duration-300"
+            :class="
+              Number(pemilikData.perkiraan_keuntungan) < 0
+                ? 'bg-gradient-to-br from-red-500 to-rose-600 shadow-red-500/20'
+                : 'bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-500/20'
+            "
+          >
             <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-white/15 rounded-full blur-2xl pointer-events-none"></div>
             <div class="flex items-start justify-between relative z-10">
               <div>
@@ -416,6 +462,21 @@
             <span class="text-[10px] text-slate-400">Rekap &amp; keuntungan</span>
           </div>
         </router-link>
+      </div>
+
+      <!-- Panel Peringatan & Aktivitas Stok -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-fade-in-up" style="animation-delay: 280ms;">
+        <StockAlertPanel
+          v-if="peringatanStok.length"
+          class="lg:col-span-7"
+          :alerts="peringatanStok"
+          :loading="loading"
+        />
+        <StockActivityPanel
+          :class="peringatanStok.length ? 'lg:col-span-5' : 'lg:col-span-12'"
+          :activities="aktivitasStok"
+          :loading="loading"
+        />
       </div>
     </template>
 
@@ -797,16 +858,20 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import { useStockAlertStore } from '@/stores/stockAlert';
 import { transaksiService } from '@/services/transaksiService';
 import StatCard from '@/components/StatCard.vue';
 import Modal from '@/components/Modal.vue';
+import StockAlertPanel from '@/components/StockAlertPanel.vue';
+import StockActivityPanel from '@/components/StockActivityPanel.vue';
 import { 
   Scale, Truck, TrendingUp, Boxes, Receipt, Users, Building2, 
   Package, Coins, RefreshCw, AlertCircle, Bell, FileText, Info,
-  CheckCircle2, AlertTriangle, CalendarClock, Wallet, Loader2
+  CheckCircle2, AlertTriangle, AlertOctagon, CalendarClock, Wallet, Loader2
 } from 'lucide-vue-next';
 
 const authStore = useAuthStore();
+const stockAlertStore = useStockAlertStore();
 const pemilikData = ref({});
 const pemasokData = ref({});
 const loading = ref(false);
@@ -871,6 +936,11 @@ const formatDateTime = (dateStr) => {
     minute: '2-digit'
   });
 };
+
+// Data ringkasan stok pemilik
+const ringkasanStok = computed(() => pemilikData.value.ringkasan_stok || {});
+const peringatanStok = computed(() => pemilikData.value.peringatan_stok || []);
+const aktivitasStok = computed(() => pemilikData.value.aktivitas_stok_terbaru || []);
 
 // Data dashboard pemasok
 const pendapatanBulanan = computed(() => pemasokData.value.pendapatan_bulanan || []);
@@ -1008,7 +1078,10 @@ const fetchDashboard = async () => {
   offlineWarning.value = false;
   try {
     if (authStore.isPemilik) {
-      const res = await transaksiService.getPemilikDashboard();
+      const [res] = await Promise.all([
+        transaksiService.getPemilikDashboard(),
+        stockAlertStore.fetchRingkasan({ force: true })
+      ]);
       pemilikData.value = res.data.data || {};
     } else if (authStore.isPemasok) {
       const res = await transaksiService.getPemasokDashboard();

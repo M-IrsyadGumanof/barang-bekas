@@ -14,7 +14,9 @@ export const transaksiService = {
 
   // Stok
   getStok: () => api.get('/stok'),
+  getRingkasanStok: () => api.get('/stok/ringkasan'),
   adjustStok: (data) => api.put('/stok/adjust', data),
+  updateBatasStok: (idBarang, data) => api.put(`/stok/batas/${idBarang}`, data),
 
   // Laporan
   getLaporan: (params) => api.get('/laporan', { params }),

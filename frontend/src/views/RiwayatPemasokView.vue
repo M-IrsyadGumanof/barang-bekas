@@ -117,9 +117,11 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { transaksiService } from '../services/transaksiService';
+import { useToastStore } from '../stores/toast';
 import Modal from '../components/Modal.vue';
 import { Info, Receipt } from 'lucide-vue-next';
 
+const toast = useToastStore();
 const list = ref([]);
 const modalOpen = ref(false);
 const selectedNota = ref(null);
@@ -150,7 +152,7 @@ const openNota = async (id) => {
     selectedNota.value = res.data.data;
     modalOpen.value = true;
   } catch (err) {
-    alert('Gagal memuat detail nota.');
+    toast.error('Gagal memuat detail nota.');
   }
 };
 

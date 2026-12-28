@@ -27,6 +27,99 @@
 
     <!-- User Profile & Action -->
     <div class="flex items-center gap-3">
+      <div v-if="authStore.isPemilik" ref="notifRef" class="relative">
+        <button
+          @click="notifOpen = !notifOpen"
+          :aria-expanded="notifOpen"
+          aria-label="Notifikasi stok"
+          class="relative p-2 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50/80 rounded-xl transition cursor-pointer"
+        >
+          <Bell class="w-4 h-4" />
+          <span
+            v-if="stockAlertStore.activeCount > 0"
+            class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-sm"
+          >
+            {{ badgeText }}
+          </span>
+        </button>
+
+        <transition
+          enter-active-class="transition duration-150 ease-out"
+          enter-from-class="opacity-0 translate-y-1 scale-95"
+          enter-to-class="opacity-100 translate-y-0 scale-100"
+          leave-active-class="transition duration-100 ease-in"
+          leave-from-class="opacity-100"
+          leave-to-class="opacity-0"
+        >
+          <div
+            v-if="notifOpen"
+            class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] glass-panel rounded-2xl overflow-hidden z-50 shadow-xl"
+          >
+            <div class="px-4 py-3 border-b border-emerald-500/15 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-extrabold text-emerald-950">Notifikasi Stok</p>
+                <p class="text-[10px] text-slate-500">{{ stockAlertStore.activeCount }} peringatan aktif</p>
+              </div>
+              <span class="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+                <Bell class="w-3.5 h-3.5" />
+              </span>
+            </div>
+
+            <div v-if="stockAlertStore.loading && !stockAlertStore.alerts.length" class="p-4 flex items-center justify-center gap-2 text-[11px] text-slate-500">
+              <Loader2 class="w-4 h-4 animate-spin text-emerald-600" />
+              <span>Memuat...</span>
+            </div>
+
+            <div v-else-if="stockAlertStore.latestAlerts.length" class="max-h-80 overflow-y-auto p-2 space-y-1">
+              <router-link
+                v-for="alert in stockAlertStore.latestAlerts"
+                :key="alert.id_barang"
+                :to="{ path: '/stok', query: { barang: alert.id_barang } }"
+                @click="notifOpen = false"
+                class="block rounded-xl p-2.5 hover:bg-white/80 transition"
+              >
+                <div class="flex items-start justify-between gap-2">
+                  <p class="text-[11px] font-bold text-slate-800 truncate">{{ alert.nama_barang }}</p>
+                  <StockStatusBadge :status="alert.status_stok" />
+                </div>
+                <p class="text-[10px] text-slate-500 font-mono mt-1">
+                  {{ formatQty(alert.jumlah_stok) }} / {{ formatQty(alert.batas_maksimum) }} {{ alert.satuan }}
+                </p>
+                <div class="mt-1.5 h-1.5 rounded-full bg-white/80 overflow-hidden">
+                  <div
+                    class="h-full rounded-full"
+                    :class="alert.status_stok === 'Kritis' ? 'bg-rose-500' : 'bg-amber-500'"
+                    :style="{ width: Math.min(100, Number(alert.persentase_pemakaian) || 0) + '%' }"
+                  ></div>
+                </div>
+              </router-link>
+              <p
+                v-if="stockAlertStore.activeCount > stockAlertStore.latestAlerts.length"
+                class="px-2.5 pt-1 text-[10px] text-slate-400"
+              >
+                +{{ stockAlertStore.activeCount - stockAlertStore.latestAlerts.length }} peringatan lainnya
+              </p>
+            </div>
+
+            <div v-else class="p-6 text-center">
+              <CheckCircle2 class="w-7 h-7 text-emerald-400 mx-auto mb-1.5" />
+              <p class="text-[11px] font-semibold text-slate-600">Tidak ada peringatan stok.</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Semua stok dalam batas aman.</p>
+            </div>
+
+            <div class="px-3 py-2.5 border-t border-emerald-500/15 bg-emerald-50/35">
+              <router-link
+                to="/notifikasi"
+                @click="notifOpen = false"
+                class="flex items-center justify-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-900"
+              >
+                Lihat Semua Notifikasi &rarr;
+              </router-link>
+            </div>
+          </div>
+        </transition>
+      </div>
+
       <router-link 
         to="/" 
         class="hidden md:inline-flex glass-btn-ghost items-center gap-1.5 text-xs px-3 py-1.5"
@@ -92,18 +185,33 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
+import { useStockAlertStore } from '../stores/stockAlert';
 import Modal from './Modal.vue';
-import { Menu, Globe, LogOut, Recycle } from 'lucide-vue-next';
+import StockStatusBadge from './StockStatusBadge.vue';
+import { Menu, Globe, LogOut, Recycle, Bell, Loader2, CheckCircle2 } from 'lucide-vue-next';
 
 defineEmits(['toggle-sidebar']);
 
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
+const stockAlertStore = useStockAlertStore();
 const showLogoutModal = ref(false);
+const notifOpen = ref(false);
+const notifRef = ref(null);
+let alertTimer = null;
+
+const badgeText = computed(() => {
+  const count = stockAlertStore.activeCount;
+  return count > 99 ? '99+' : count;
+});
+
+const formatQty = (value) => Number(value || 0).toLocaleString('id-ID', {
+  maximumFractionDigits: 2
+});
 
 const userInitial = computed(() => {
   const name = authStore.currentUser?.nama_pemasok || authStore.currentUser?.username || 'U';
@@ -123,6 +231,7 @@ const pageTitle = computed(() => {
     TransaksiPenjualan: 'Transaksi Penjualan',
     TransaksiPenjualanForm: 'Jual ke Pabrik',
     Stok: 'Monitoring Stok Gudang',
+    Notifikasi: 'Notifikasi Stok',
     Laporan: 'Laporan & Keuntungan',
     RiwayatPemasok: 'Riwayat Setoran Saya',
     Profil: 'Profil Akun'
@@ -130,8 +239,44 @@ const pageTitle = computed(() => {
   return map[route.name] || 'Sistem Pengepul';
 });
 
+const fetchAlerts = () => {
+  if (authStore.isPemilik) {
+    stockAlertStore.fetchRingkasan();
+  }
+};
+
+const handleClickOutside = (event) => {
+  if (notifOpen.value && notifRef.value && !notifRef.value.contains(event.target)) {
+    notifOpen.value = false;
+  }
+};
+
+const handleKeydown = (event) => {
+  if (event.key === 'Escape') notifOpen.value = false;
+};
+
+watch(() => route.fullPath, () => {
+  notifOpen.value = false;
+  fetchAlerts();
+});
+
+onMounted(() => {
+  fetchAlerts();
+  alertTimer = setInterval(fetchAlerts, 30000);
+  document.addEventListener('click', handleClickOutside);
+  document.addEventListener('keydown', handleKeydown);
+});
+
+onBeforeUnmount(() => {
+  if (alertTimer) clearInterval(alertTimer);
+  document.removeEventListener('click', handleClickOutside);
+  document.removeEventListener('keydown', handleKeydown);
+});
+
 const confirmLogout = () => {
   showLogoutModal.value = false;
+  notifOpen.value = false;
+  stockAlertStore.reset();
   authStore.logout();
   router.push('/login');
 };

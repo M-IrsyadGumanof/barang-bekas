@@ -48,22 +48,6 @@
       </span>
     </div>
 
-    <!-- Alert -->
-    <transition
-      enter-active-class="transition duration-200 ease-out"
-      enter-from-class="opacity-0 -translate-y-2"
-      enter-to-class="opacity-100 translate-y-0"
-      leave-active-class="transition duration-150 ease-in"
-      leave-from-class="opacity-100 translate-y-0"
-      leave-to-class="opacity-0 -translate-y-2"
-    >
-      <div v-if="alertMessage" class="p-3.5 rounded-xl text-xs font-medium flex items-center gap-2 border" :class="alertSuccess ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-800 border-rose-200'">
-        <CheckCircle2 v-if="alertSuccess" class="w-4 h-4 text-emerald-600 shrink-0" />
-        <AlertCircle v-else class="w-4 h-4 text-rose-600 shrink-0" />
-        <span>{{ alertMessage }}</span>
-      </div>
-    </transition>
-
     <!-- Tabel Data Barang -->
     <div class="glass-surface rounded-2xl overflow-hidden animate-fade-in-up" style="animation-delay: 100ms;">
       <div class="overflow-x-auto">
@@ -341,9 +325,11 @@
 import { ref, onMounted } from 'vue';
 import { masterService } from '@/services/masterService';
 import { getImageUrl } from '@/services/api';
+import { useToastStore } from '@/stores/toast';
 import Modal from '@/components/Modal.vue';
-import { PackagePlus, Search, Edit2, Trash2, Upload, Image as ImageIcon, X, CheckCircle2, AlertCircle } from 'lucide-vue-next';
+import { PackagePlus, Search, Edit2, Trash2, Upload, Image as ImageIcon, X } from 'lucide-vue-next';
 
+const toast = useToastStore();
 const barangList = ref([]);
 const kategoriOptions = ref([]);
 const search = ref('');
@@ -362,9 +348,6 @@ const imagePreview = ref('');
 const removeImageFlag = ref(false);
 const fileInputRef = ref(null);
 
-const alertMessage = ref('');
-const alertSuccess = ref(true);
-
 const form = ref({
   nama_barang: '',
   id_kategori: '',
@@ -374,12 +357,6 @@ const form = ref({
   harga_beli: 0,
   harga_jual: 0
 });
-
-const showAlert = (msg, success = true) => {
-  alertMessage.value = msg;
-  alertSuccess.value = success;
-  setTimeout(() => { alertMessage.value = ''; }, 4000);
-};
 
 const fetchData = async () => {
   try {
@@ -414,7 +391,7 @@ const handleFileChange = (event) => {
   if (!file) return;
 
   if (file.size > 3 * 1024 * 1024) {
-    showAlert('Ukuran gambar maksimal 3 MB.', false);
+    toast.error('Ukuran gambar maksimal 3 MB.');
     if (fileInputRef.value) fileInputRef.value.value = '';
     return;
   }
@@ -484,15 +461,15 @@ const saveBarang = async () => {
 
     if (isEdit.value) {
       await masterService.updateBarang(editId.value, formData);
-      showAlert('Data barang berhasil diperbarui!');
+      toast.success('Data barang berhasil diperbarui.');
     } else {
       await masterService.createBarang(formData);
-      showAlert('Barang baru berhasil ditambahkan!');
+      toast.success('Barang baru berhasil ditambahkan.');
     }
     modalOpen.value = false;
     fetchData();
   } catch (err) {
-    showAlert(err.response?.data?.message || 'Gagal menyimpan barang.', false);
+    toast.error(err.response?.data?.message || 'Gagal menyimpan barang.');
   } finally {
     saving.value = false;
   }
@@ -507,13 +484,13 @@ const executeDelete = async () => {
   if (!itemToDelete.value) return;
   try {
     await masterService.deleteBarang(itemToDelete.value.id_barang);
-    showAlert('Barang berhasil dihapus.');
+    toast.success('Barang berhasil dihapus.');
     deleteModalOpen.value = false;
     itemToDelete.value = null;
     fetchData();
   } catch (err) {
     deleteModalOpen.value = false;
-    showAlert(err.response?.data?.message || 'Gagal menghapus barang.', false);
+    toast.error(err.response?.data?.message || 'Gagal menghapus barang.');
   }
 };
 

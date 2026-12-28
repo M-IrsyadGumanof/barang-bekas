@@ -14,11 +14,6 @@
       </button>
     </div>
 
-    <!-- Alert -->
-    <div v-if="alertMessage" class="p-3 rounded-lg text-xs" :class="alertSuccess ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'">
-      {{ alertMessage }}
-    </div>
-
     <!-- Tabel Histori Perubahan Harga -->
     <div class="glass-surface rounded-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-emerald-500/10 flex items-center justify-between">
@@ -145,15 +140,14 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { masterService } from '@/services/masterService';
+import { useToastStore } from '@/stores/toast';
 import Modal from '@/components/Modal.vue';
 import { Coins } from 'lucide-vue-next';
 
+const toast = useToastStore();
 const historyList = ref([]);
 const barangOptions = ref([]);
 const modalOpen = ref(false);
-
-const alertMessage = ref('');
-const alertSuccess = ref(true);
 
 const form = ref({
   id_barang: '',
@@ -161,12 +155,6 @@ const form = ref({
   harga_jual: 0,
   tanggal_mulai_berlaku: new Date().toISOString().split('T')[0]
 });
-
-const showAlert = (msg, success = true) => {
-  alertMessage.value = msg;
-  alertSuccess.value = success;
-  setTimeout(() => { alertMessage.value = ''; }, 4000);
-};
 
 const formatDate = (dateStr) => {
   if (!dateStr) return '-';
@@ -203,11 +191,11 @@ const openUpdateModal = () => {
 const submitPrice = async () => {
   try {
     await masterService.setNewPrice(form.value);
-    showAlert('Harga baru berhasil ditetapkan dan status diaktifkan!');
+    toast.success('Harga baru berhasil ditetapkan dan status diaktifkan.');
     modalOpen.value = false;
     fetchData();
   } catch (err) {
-    showAlert(err.response?.data?.message || 'Gagal menyimpan harga baru.', false);
+    toast.error(err.response?.data?.message || 'Gagal menyimpan harga baru.');
   }
 };
 
